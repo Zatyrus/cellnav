@@ -33,6 +33,7 @@ class UniqueSurfaceWireframe(SurfaceWireframe):
         """
         super().__init__(geometry=geometry, **kwargs)
 
+    @overrides
     def __post_init__(self):
         # remove duplicate edges from the wireframe
         unique_edges = set()
@@ -44,6 +45,12 @@ class UniqueSurfaceWireframe(SurfaceWireframe):
         unique_line_set = o3d.geometry.LineSet()
         unique_line_set.points = self._geometry.points
         unique_line_set.lines = o3d.utility.Vector2iVector(np.array(unique_edges_list))
+
+        # write to the geometry attribute
+        self._geometry = unique_line_set
+        
+        # paint gray default color for the unique wireframe
+        self.paint_uniform_color([0.5, 0.5, 0.5])
 
     @classmethod
     @overrides
