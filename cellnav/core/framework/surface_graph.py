@@ -199,10 +199,10 @@ class SurfaceGraph:
         """
         # build kNN graph from point cloud
         edges = GeometryTransformer.kNN_wireframe_from(point_cloud, k=k)
-        
+
         # preserve colors
         edges.colors = point_cloud.colors
-        
+
         return cls.from_wireframe(edges, **kwargs)
 
     @classmethod
@@ -280,7 +280,7 @@ class SurfaceGraph:
     # %% Utility
     def get_vertices(self) -> np.ndarray:
         """
-        Return the vertices of the surface graph as a numpy array of shape (N, 3), 
+        Return the vertices of the surface graph as a numpy array of shape (N, 3),
         where N is the number of vertices and each row contains the 3D coordinates of a vertex.
 
         Returns:
@@ -290,7 +290,7 @@ class SurfaceGraph:
 
     def get_edges(self) -> np.ndarray:
         """
-        Return the edges of the surface graph as a numpy array of shape (N, 2), 
+        Return the edges of the surface graph as a numpy array of shape (N, 2),
         where N is the number of edges and each row contains the indices of the two vertices that form an edge.
 
         Returns:
@@ -320,7 +320,12 @@ class SurfaceGraph:
         return np.argmin(distances, axis=0)
 
     # %% Path and distance queries
-    def get_shortest_path(self, source: Union[int, List[int], Tuple[int, ...], np.ndarray], target: Union[int, List[int], Tuple[int, ...], np.ndarray], **kwargs) -> List[int]:
+    def get_shortest_path(
+        self,
+        source: Union[int, List[int], Tuple[int, ...], np.ndarray],
+        target: Union[int, List[int], Tuple[int, ...], np.ndarray],
+        **kwargs,
+    ) -> List[int]:
         """
         Main API function for retrieving the shortest path between two nodes in the surface graph,
         with optional parameters for customizing the pathfinding algorithm and its behavior.
@@ -338,31 +343,48 @@ class SurfaceGraph:
 
         Returns:
             List[int]: A list of node indices representing the shortest path from source to target. The list will include both the source and target nodes, as well as any intermediate nodes along the path. They are in order from source to target.
-        """        
-        if isinstance(source, (list, tuple, np.ndarray)) and isinstance(target, (list, tuple, np.ndarray)):
-            raise ValueError("Both source and target cannot be lists or arrays. Please provide a single source and a single target.")
-        
+        """
+        if isinstance(source, (list, tuple, np.ndarray)) and isinstance(
+            target, (list, tuple, np.ndarray)
+        ):
+            raise ValueError(
+                "Both source and target cannot be lists or arrays. Please provide a single source and a single target."
+            )
+
         ## check for trivial cases where source and target are the same or one is in the other
         if isinstance(source, (list, tuple, np.ndarray)) and isinstance(target, int):
             if target in source:
-                raise ValueError("Target node cannot be in the list of source nodes. Please provide a single target node that is not in the source list.")
+                raise ValueError(
+                    "Target node cannot be in the list of source nodes. Please provide a single target node that is not in the source list."
+                )
         if isinstance(source, int) and isinstance(target, (list, tuple, np.ndarray)):
             if source in target:
-                raise ValueError("Source node cannot be in the list of target nodes. Please provide a single source node that is not in the target list.")
+                raise ValueError(
+                    "Source node cannot be in the list of target nodes. Please provide a single source node that is not in the target list."
+                )
         if isinstance(source, int) and isinstance(target, int):
             if source == target:
                 return [source]  # trivial case where source and target are the same
-        
+
         # get path
-        match isinstance(source, (list, tuple, np.ndarray)), isinstance(target, (list, tuple, np.ndarray)):
+        match (
+            isinstance(source, (list, tuple, np.ndarray)),
+            isinstance(target, (list, tuple, np.ndarray)),
+        ):
             case True, False:
                 if self._path_LUT is None:
-                    return [self.dijkstra_shortest_path(s, target, **kwargs)[target] for s in source]  # type: ignore
+                    return [
+                        self.dijkstra_shortest_path(s, target, **kwargs)[target]
+                        for s in source
+                    ]  # type: ignore
                 else:
                     return [self._path_LUT[s][target] for s in source]  # type: ignore
             case False, True:
                 if self._path_LUT is None:
-                    return [self.dijkstra_shortest_path(source, t, **kwargs)[t] for t in target]  # type: ignore
+                    return [
+                        self.dijkstra_shortest_path(source, t, **kwargs)[t]
+                        for t in target
+                    ]  # type: ignore
                 else:
                     return [self._path_LUT[source][t] for t in target]  # type: ignore
             case False, False:
@@ -371,9 +393,16 @@ class SurfaceGraph:
                 else:
                     return self._path_LUT[source][target]  # type: ignore
             case _:
-                raise ValueError("Invalid combination of source and target types. Please provide either a single source and a single target, or a list/array of sources and a single target, or a single source and a list/array of targets.")
+                raise ValueError(
+                    "Invalid combination of source and target types. Please provide either a single source and a single target, or a list/array of sources and a single target, or a single source and a list/array of targets."
+                )
 
-    def get_shortest_distance(self, source: Union[int, List[int], Tuple[int, ...], np.ndarray], target: Union[int, List[int], Tuple[int, ...], np.ndarray], **kwargs) -> Union[float, np.ndarray]:
+    def get_shortest_distance(
+        self,
+        source: Union[int, List[int], Tuple[int, ...], np.ndarray],
+        target: Union[int, List[int], Tuple[int, ...], np.ndarray],
+        **kwargs,
+    ) -> Union[float, np.ndarray]:
         """
         Main API function for retrieving the shortest distance between two nodes in the surface graph,
         with optional parameters for customizing the pathfinding algorithm and its behavior.
@@ -391,37 +420,58 @@ class SurfaceGraph:
 
         Returns:
             Union[float, np.ndarray]: The shortest distance between the source and target nodes.
-        """       
-        if isinstance(source, (list, tuple, np.ndarray)) and isinstance(target, (list, tuple, np.ndarray)):
-            raise ValueError("Both source and target cannot be lists or arrays. Please provide a single source and a single target.")
-        
-        match isinstance(source, (list, tuple, np.ndarray)), isinstance(target, (list, tuple, np.ndarray)):
+        """
+        if isinstance(source, (list, tuple, np.ndarray)) and isinstance(
+            target, (list, tuple, np.ndarray)
+        ):
+            raise ValueError(
+                "Both source and target cannot be lists or arrays. Please provide a single source and a single target."
+            )
+
+        match (
+            isinstance(source, (list, tuple, np.ndarray)),
+            isinstance(target, (list, tuple, np.ndarray)),
+        ):
             case True, False:
                 if self._distance_matrix is not None:
                     return self._distance_matrix[source, target]
                 elif self._distance_LUT is not None:
                     return np.array([self._distance_LUT[s][target] for s in source])  # type: ignore
                 else:
-                    return np.array([self.dijkstra_shortest_distance(s, target, **kwargs)[target] for s in source])  # type: ignore
-            
+                    return np.array(
+                        [
+                            self.dijkstra_shortest_distance(s, target, **kwargs)[target]
+                            for s in source
+                        ]
+                    )  # type: ignore
+
             case False, True:
                 if self._distance_matrix is not None:
                     return self._distance_matrix[source, target]
                 elif self._distance_LUT is not None:
                     return np.array([self._distance_LUT[source][t] for t in target])  # type: ignore
                 else:
-                    return np.array([self.dijkstra_shortest_distance(source, t, **kwargs)[t] for t in target])  # type: ignore
-                    
+                    return np.array(
+                        [
+                            self.dijkstra_shortest_distance(source, t, **kwargs)[t]
+                            for t in target
+                        ]
+                    )  # type: ignore
+
             case False, False:
                 if self._distance_matrix is not None:
                     return self._distance_matrix[source, target]
                 elif self._distance_LUT is not None:
                     return self._distance_LUT[source][target]  # type: ignore
                 else:
-                    return self.dijkstra_shortest_distance(source, target, **kwargs)[target]  # type: ignore
-                
+                    return self.dijkstra_shortest_distance(source, target, **kwargs)[
+                        target
+                    ]  # type: ignore
+
             case _:
-                raise ValueError("Invalid combination of source and target types. Please provide either a single source and a single target, or a list/array of sources and a single target, or a single source and a list/array of targets.")
+                raise ValueError(
+                    "Invalid combination of source and target types. Please provide either a single source and a single target, or a list/array of sources and a single target, or a single source and a list/array of targets."
+                )
 
     # %% Graph parameters
     def transitivity(self) -> float:
@@ -512,7 +562,7 @@ class SurfaceGraph:
             raise ImportError(
                 "Graphviz is not installed. Please install graphviz to use this function."
             )
-            
+
     def visualize(self, scalebar: Union[bool, int, float] = False) -> None:
         """
         Visualize the surface graph in 3D using Open3D, with the vertices and edges of the graph represented as a point cloud and line set, respectively.
@@ -525,7 +575,7 @@ class SurfaceGraph:
             The visualization may be slow for large graphs due to the rendering of many points and lines. Consider using a subset of the graph or simplifying the geometry for faster visualization.
         """
         self._vertices.visualize_with(self._edges, scalebar=scalebar)
-        
+
     def visualize_with(self, *args, scalebar: Union[bool, int, float] = False) -> None:
         """
         Visualize the surface graph in 3D using Open3D, with the vertices and edges of the graph represented as a point cloud and line set, respectively.

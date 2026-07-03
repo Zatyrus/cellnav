@@ -48,7 +48,7 @@ class UniqueSurfaceWireframe(SurfaceWireframe):
 
         # write to the geometry attribute
         self._geometry = unique_line_set
-        
+
         # paint gray default color for the unique wireframe
         self.paint_uniform_color([0.5, 0.5, 0.5])
 
@@ -106,7 +106,7 @@ class UniqueSurfaceWireframe(SurfaceWireframe):
         Returns:
             UniqueSurfaceWireframe: The unique surface wireframe.
         """
-        
+
         points = o3d.utility.Vector3dVector(geometry_dict["points"])
         lines = o3d.utility.Vector2iVector(geometry_dict["lines"])
         geometry = o3d.geometry.LineSet(points=points, lines=lines)
