@@ -426,7 +426,13 @@ class PointCloud(GeometryBase):
             return fig, ax
 
     def plot_heatmap(
-        self, bins=50, dpi=100, cmap="inferno", style="bright", return_fig: bool = False
+        self,
+        bins=50,
+        dpi=100,
+        cmap="inferno",
+        style="bright",
+        legend: bool = False,
+        return_fig: bool = False,
     ) -> Optional[Tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]]:
         """Generate 2D histograms of the point cloud in the XY, XZ, and YZ planes, showing the distribution of points in each plane.
 
@@ -435,6 +441,7 @@ class PointCloud(GeometryBase):
             dpi (int, optional): Plot resolution. Defaults to 100.
             cmap (str, optional): Colormap for the histogram. Defaults to "inferno".
             style (str, optional): Plot style. Can be "bright" or "dark". Defaults to "bright".
+            legend (bool, optional): If True, display legend. Defaults to False.
             return_fig (bool, optional): If True, return the matplotlib figure and axes. Defaults to False.
 
         Returns:
@@ -442,6 +449,7 @@ class PointCloud(GeometryBase):
         """
         points = np.asarray(self._geometry.points)
         center_of_mass = self.get_center_of_mass()
+        obb_center = self.get_oriented_bounding_box_center()
         axes_key = {0: "X", 1: "Y", 2: "Z"}
 
         # apply a stylesheet for better aesthetics
@@ -452,6 +460,8 @@ class PointCloud(GeometryBase):
 
         for i, ind in enumerate([(0, 1), (0, 2), (1, 2)]):
             axs[i].hist2d(points[:, ind[0]], points[:, ind[1]], bins=bins, cmap=cmap)
+
+            # Center of Mass Marker
             axs[i].scatter(
                 center_of_mass[ind[0]],
                 center_of_mass[ind[1]],
@@ -461,11 +471,32 @@ class PointCloud(GeometryBase):
                 label="Center of Mass",
             )
 
+            # Oriented Bounding Box Marker
+            axs[i].scatter(
+                obb_center[ind[0]],
+                obb_center[ind[1]],
+                color="orange",
+                marker="+",
+                s=100,
+                label="Geometric Center (OBB)",
+            )
+
             # layout
             axs[i].set_title(f"{axes_key[ind[0]]} vs {axes_key[ind[1]]}")
             axs[i].set_aspect("equal", adjustable="box")
             axs[i].set_xlabel(f"{axes_key[ind[0]]} [m]")
             axs[i].set_ylabel(f"{axes_key[ind[1]]} [m]")
+
+        # add legends to the last subplot
+        if legend:
+            axs[-1].legend(loc="upper right", fontsize="small")
+        else:
+            print(
+                "Legend is disabled. To enable it, set legend=True in the function call."
+            )
+            print(
+                "Center of Mass: Cyan 'x' marker | Geometric Center (OBB): Orange '+' marker"
+            )
 
         # layout
         fig.tight_layout()
