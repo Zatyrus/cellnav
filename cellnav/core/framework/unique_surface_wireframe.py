@@ -91,6 +91,15 @@ class UniqueSurfaceWireframe(SurfaceWireframe):
     def from_dict(
         cls, geometry_dict: Dict[str, Optional[Any]], **kwargs
     ) -> "UniqueSurfaceWireframe":
+        """Make a UniqueSurfaceWireframe from a dictionary representation of the geometry.
+
+        Args:
+            geometry_dict (Dict[str, Optional[Any]]): A dictionary containing the geometry data, including points, lines, and optionally colors.
+
+        Returns:
+            UniqueSurfaceWireframe: The unique surface wireframe.
+        """
+        
         points = o3d.utility.Vector3dVector(geometry_dict["points"])
         lines = o3d.utility.Vector2iVector(geometry_dict["lines"])
         geometry = o3d.geometry.LineSet(points=points, lines=lines)
