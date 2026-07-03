@@ -199,6 +199,10 @@ class SurfaceGraph:
         """
         # build kNN graph from point cloud
         edges = GeometryTransformer.kNN_wireframe_from(point_cloud, k=k)
+        
+        # preserve colors
+        edges.colors = point_cloud.colors
+        
         return cls.from_wireframe(edges, **kwargs)
 
     @classmethod
@@ -250,9 +254,11 @@ class SurfaceGraph:
         # populate graph with vertices
         graph.add_nodes_from(range(len(vertices.points)))
 
-        # populate graph with edges
+        # make edge_length_LUT if not provided
         if edge_length_LUT is None:
             edge_length_LUT = GeometryTransformer.edge_length_LUT_from(edges)
+
+        # populate graph with edges
         graph.add_edges_from(
             [
                 (line[0], line[1], edge_length_LUT[(line[0], line[1])])
@@ -506,6 +512,32 @@ class SurfaceGraph:
             raise ImportError(
                 "Graphviz is not installed. Please install graphviz to use this function."
             )
+            
+    def visualize(self, scalebar: Union[bool, int, float] = False) -> None:
+        """
+        Visualize the surface graph in 3D using Open3D, with the vertices and edges of the graph represented as a point cloud and line set, respectively.
+        This function provides an interactive 3D visualization of the surface graph, allowing for rotation, zooming, and panning to explore the structure of the graph.
+
+        Args:
+            scalebar (Union[bool, int, float], optional): Whether to display a scale bar in the visualization. Defaults to False.
+
+        Note:
+            The visualization may be slow for large graphs due to the rendering of many points and lines. Consider using a subset of the graph or simplifying the geometry for faster visualization.
+        """
+        self._vertices.visualize_with(self._edges, scalebar=scalebar)
+        
+    def visualize_with(self, *args, scalebar: Union[bool, int, float] = False) -> None:
+        """
+        Visualize the surface graph in 3D using Open3D, with the vertices and edges of the graph represented as a point cloud and line set, respectively.
+        This function allows for additional geometries to be visualized alongside the surface graph, providing a more comprehensive view of the spatial relationships between different structures.
+
+        Args:
+            *args: Additional geometries (e.g., point clouds, meshes) to be visualized alongside the surface graph.
+            scalebar (Union[bool, int, float], optional): Whether to display a scale bar in the visualization. Defaults to False.
+        Note:
+            The visualization may be slow for large graphs due to the rendering of many points and lines. Consider using a subset of the graph or simplifying the geometry for faster visualization.
+        """
+        self._vertices.visualize_with(self._edges, *args, scalebar=scalebar)
 
     # %% Shortest path algorithm - source -> target
     def dijkstra_shortest_path(
