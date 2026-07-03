@@ -163,13 +163,21 @@ class GeometryBase(ABC):
         """
         return self._geometry.get_oriented_bounding_box()
 
-    def get_center_of_bounding_box(self) -> np.ndarray:
+    def get_axis_aligned_bounding_box_center(self) -> np.ndarray:
         """Get the center of the axis-aligned bounding box.
 
         Returns:
             np.ndarray: The center of the axis-aligned bounding box. 3D vector.
         """
         return self._geometry.get_axis_aligned_bounding_box().get_center()
+    
+    def get_oriented_bounding_box_center(self) -> np.ndarray:
+        """Get the center of the oriented bounding box.
+
+        Returns:
+            np.ndarray: The center of the oriented bounding box. 3D vector.
+        """
+        return self._geometry.get_oriented_bounding_box().get_center()
 
     # %% Data Manipulation
     def translate(
@@ -251,12 +259,12 @@ class GeometryBase(ABC):
         """
         draw_geometries([*args], scalebar=scalebar)
 
-    def visualize_with(self, *args, scalebar: Union[float, int, bool] = False) -> None:
+    def visualize_with(self, *args : Union["GeometryBase", List["GeometryBase"], Tuple["GeometryBase", ...]], scalebar: Union[float, int, bool] = False) -> None:
         """
         Visualizes the current geometry together with additional geometries provided as arguments.
         This can be useful for visualizing the base geometry together with related geometries (e.g. a path on top of a mesh).
         """
-        args = [arg.geometry if isinstance(arg, GeometryBase) else arg for arg in args]
+        args = [arg.geometry if isinstance(arg, GeometryBase) else arg for arg in args] # type: ignore
         draw_geometries([self._geometry, *args], scalebar=scalebar)
 
     def visual_editor(
