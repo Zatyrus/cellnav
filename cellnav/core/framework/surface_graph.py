@@ -374,17 +374,17 @@ class SurfaceGraph:
             case True, False:
                 if self._path_LUT is None:
                     return [
-                        self.dijkstra_shortest_path(s, target, **kwargs)[target]
-                        for s in source
-                    ]  # type: ignore
+                        self.dijkstra_shortest_path(s, target, **kwargs)[target]  # type: ignore
+                        for s in source  # type: ignore
+                    ]
                 else:
                     return [self._path_LUT[s][target] for s in source]  # type: ignore
             case False, True:
                 if self._path_LUT is None:
                     return [
-                        self.dijkstra_shortest_path(source, t, **kwargs)[t]
-                        for t in target
-                    ]  # type: ignore
+                        self.dijkstra_shortest_path(source, t, **kwargs)[t]  # type: ignore
+                        for t in target  # type: ignore
+                    ]
                 else:
                     return [self._path_LUT[source][t] for t in target]  # type: ignore
             case False, False:
@@ -440,10 +440,10 @@ class SurfaceGraph:
                 else:
                     return np.array(
                         [
-                            self.dijkstra_shortest_distance(s, target, **kwargs)[target]
-                            for s in source
+                            self.dijkstra_shortest_distance(s, target, **kwargs)[target]  # type: ignore
+                            for s in source  # type: ignore
                         ]
-                    )  # type: ignore
+                    )
 
             case False, True:
                 if self._distance_matrix is not None:
@@ -453,10 +453,10 @@ class SurfaceGraph:
                 else:
                     return np.array(
                         [
-                            self.dijkstra_shortest_distance(source, t, **kwargs)[t]
-                            for t in target
+                            self.dijkstra_shortest_distance(source, t, **kwargs)[t]  # type: ignore
+                            for t in target  # type: ignore
                         ]
-                    )  # type: ignore
+                    )
 
             case False, False:
                 if self._distance_matrix is not None:
@@ -464,9 +464,9 @@ class SurfaceGraph:
                 elif self._distance_LUT is not None:
                     return self._distance_LUT[source][target]  # type: ignore
                 else:
-                    return self.dijkstra_shortest_distance(source, target, **kwargs)[
+                    return self.dijkstra_shortest_distance(source, target, **kwargs)[  # type: ignore
                         target
-                    ]  # type: ignore
+                    ]
 
             case _:
                 raise ValueError(
