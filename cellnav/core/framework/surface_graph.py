@@ -202,8 +202,22 @@ class SurfaceGraph:
         return cls.from_wireframe(edges, **kwargs)
 
     @classmethod
-    def from_npz(cls, file_path: Optional[str], **kwargs) -> "SurfaceGraph":
-        if not file_path:
+    def from_npz(cls, file_path: Optional[str] = None, **kwargs) -> "SurfaceGraph":
+        """
+        Load a SurfaceGraph from a .npz file, which contains the serialized data for the vertices, edges, and optional lookup tables for distances and paths.
+        If on a Windows system and no file path is provided, a file dialog will be opened to select the .npz file.
+
+        Args:
+            file_path (Optional[str], optional): The path to the .npz file. Defaults to None.
+
+        Raises:
+            ValueError: If the file path is invalid or does not point to a .npz file.
+            ValueError: If the file cannot be loaded.
+
+        Returns:
+            SurfaceGraph: The loaded surface graph.
+        """
+        if not file_path or not os.path.isfile(file_path):
             if pyfd is not None:
                 file_path = pyfd.call_file(
                     title="Select Surface Mesh NPZ File",
@@ -259,9 +273,23 @@ class SurfaceGraph:
 
     # %% Utility
     def get_vertices(self) -> np.ndarray:
+        """
+        Return the vertices of the surface graph as a numpy array of shape (N, 3), 
+        where N is the number of vertices and each row contains the 3D coordinates of a vertex.
+
+        Returns:
+            np.ndarray: A numpy array containing the vertices of the surface graph.
+        """
         return self._vertices.get_points()
 
     def get_edges(self) -> np.ndarray:
+        """
+        Return the edges of the surface graph as a numpy array of shape (N, 2), 
+        where N is the number of edges and each row contains the indices of the two vertices that form an edge.
+
+        Returns:
+            np.ndarray: A numpy array containing the edges of the surface graph.
+        """
         return self._edges.get_lines()
 
     def get_closest_node(
@@ -886,7 +914,16 @@ class SurfaceGraph:
         return True
 
     # %% I/O
-    def save(self, file_path: Optional[str] = None, compress: bool = True) -> None:
+    def save(self, file_path: Optional[str] = None, compress: bool = False) -> None:
+        """Save the surface graph to a .npz file, which is a compressed archive format that can store multiple arrays and objects in a single file.
+
+        Args:
+            file_path (Optional[str], optional): File path for the .npz file. Defaults to None.
+            compress (bool, optional): Whether to compress the .npz file. Defaults to False.
+
+        Raises:
+            ValueError: If the file path is invalid or if pyfiledialog is not installed and no file path is provided.
+        """
         if file_path is None or not os.path.isdir(
             os.path.dirname(os.path.abspath(file_path))
         ):
@@ -922,6 +959,15 @@ class SurfaceGraph:
             np.savez(os.path.abspath(file_path), **to_npz)
 
     def load(self, file_path: Optional[str] = None) -> None:
+        """Load surface graph from a .npz file, which is a compressed archive format that can store multiple arrays and objects in a single file.
+
+        Args:
+            file_path (Optional[str], optional): File path for the .npz file. Defaults to None.
+
+        Raises:
+            ValueError: If the file path is invalid or if pyfiledialog is not installed and no file path is provided.
+            ValueError: If the selected file is not a valid .npz file.
+        """
         if file_path is None or not os.path.isfile(os.path.abspath(file_path)):
             if pyfd is not None:
                 file_path = pyfd.call_file(
