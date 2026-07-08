@@ -18,8 +18,8 @@ cd CellNav
 
 # Ideally create a new (conda) environment
 # for this project to avoid conflicts with other packages
-conda create -n minflux_spt python==3.12
-conda activate MinSPT
+conda create -n cellnav python==3.12
+conda activate cellnav
 
 # Install the package in editable mode
 pip install -e .
@@ -33,8 +33,8 @@ cd CellNav
 
 # Ideally create a new (conda) environment
 # for this project to avoid conflicts with other packages
-conda create -n minflux_spt python==3.12
-conda activate MinSPT
+conda create -n cellnav python==3.12
+conda activate cellnav
 
 # Install the package using Poetry
 poetry install
@@ -43,7 +43,7 @@ poetry install
 If you want to run the Jupyter notebooks included in the repository, you need to ensure that you have Jupyter installed in the same environment where CellNav is installed. Here are the steps to set up the environment for running the notebooks:
 ```bash
 # optionally activate the conda environment if you created one
-conda activate MinSPT
+conda activate cellnav
 
 # Install Jupyter and related packages
 pip install jupyter ipykernel ipywidgets
