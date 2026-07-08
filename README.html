@@ -155,8 +155,8 @@ git <span class="hljs-built_in">clone</span> https://github.com/Zatyrus/CellNav.
 
 <span class="hljs-comment"># Ideally create a new (conda) environment</span>
 <span class="hljs-comment"># for this project to avoid conflicts with other packages</span>
-conda create -n minflux_spt python==3.12
-conda activate MinSPT
+conda create -n cellnav python==3.12
+conda activate cellnav
 
 <span class="hljs-comment"># Install the package in editable mode</span>
 pip install -e .
@@ -168,8 +168,8 @@ git <span class="hljs-built_in">clone</span> https://github.com/Zatyrus/CellNav.
 
 <span class="hljs-comment"># Ideally create a new (conda) environment</span>
 <span class="hljs-comment"># for this project to avoid conflicts with other packages</span>
-conda create -n minflux_spt python==3.12
-conda activate MinSPT
+conda create -n cellnav python==3.12
+conda activate cellnav
 
 <span class="hljs-comment"># Install the package using Poetry</span>
 poetry install
@@ -177,7 +177,7 @@ poetry install
 <h2 id="tips-for-jupyter-notebooks">Tips for Jupyter Notebooks</h2>
 <p>If you want to run the Jupyter notebooks included in the repository, you need to ensure that you have Jupyter installed in the same environment where CellNav is installed. Here are the steps to set up the environment for running the notebooks:</p>
 <pre><code class="language-bash"><span class="hljs-comment"># optionally activate the conda environment if you created one</span>
-conda activate MinSPT
+conda activate cellnav
 
 <span class="hljs-comment"># Install Jupyter and related packages</span>
 pip install jupyter ipykernel ipywidgets
