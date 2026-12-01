@@ -56,8 +56,8 @@ dependencies = [
     { name = "numpy" },
     { name = "open3d" },
     { name = "overrides" },
-    { name = "pltstyler" },
     { name = "py-file-dialog" },
+    { name = "py-plt-styler" },
     { name = "pymeshfix" },
     { name = "rustworkx" },
     { name = "tqdm" },
@@ -80,8 +80,8 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "open3d", specifier = ">=0.20.0" },
     { name = "overrides", specifier = ">=7.7.0" },
-    { name = "pltstyler", specifier = ">=0.0.11" },
     { name = "py-file-dialog", specifier = ">=0.0.6" },
+    { name = "py-plt-styler", specifier = ">=0.0.15" },
     { name = "pymeshfix", specifier = ">=0.18.1" },
     { name = "rustworkx", specifier = ">=0.18.1" },
     { name = "tqdm", specifier = ">=4.70.1" },
@@ -1156,18 +1156,6 @@ wheels = [
 ]
 
 [[package]]
-name = "pltstyler"
-version = "0.0.11"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "matplotlib" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/e2/88/6f5288c5e0d2c11703f996d21cb4172c965c037b371a5ab9942bf5bb1975/pltstyler-0.0.11.tar.gz", hash = "sha256:156d8e7b8a1ae8e3f44fcccb0a58cf788e90a152243f9d83ff88b63d9d3406e1", size = 9375, upload-time = "2026-07-23T21:20:54.937Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/6c/aa/da0bcc3b3f2dfa6e9a06dda70377816bfda9392a31ba84872bfab385737d/pltstyler-0.0.11-py3-none-any.whl", hash = "sha256:df47ddcb42552889b89e86552032738abc0448504ba60952096900734325aa1c", size = 11825, upload-time = "2026-07-23T21:20:55.789Z" },
-]
-
-[[package]]
 name = "prompt-toolkit"
 version = "3.0.53"
 source = { registry = "https://pypi.org/simple" }
@@ -1232,6 +1220,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/aa/d5/22e71e941c0d368872b47447e81fa76d0d801f4992910a51c7717af710c1/py_file_dialog-0.0.6.tar.gz", hash = "sha256:c18621f5ad35086f472ad04433d806e206cba397e53ded417d148371a009b777", size = 4314, upload-time = "2026-12-01T13:21:53.032Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/05/35/b9778b65d319a641df1395c043853bb68bef56d86fc4747a49ae7a34cf84/py_file_dialog-0.0.6-py3-none-any.whl", hash = "sha256:aef1acdb4510b005834b7470dae68be58d1a40b27505289923840641f78dc1ae", size = 5166, upload-time = "2026-12-01T13:21:50.223Z" },
+]
+
+[[package]]
+name = "py-plt-styler"
+version = "0.0.15"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "matplotlib" },
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/44/5d/5b493aa6b9212904f0aefbc546f3f387064bb3de2dda0cfb1f9c1e39e178/py_plt_styler-0.0.15.tar.gz", hash = "sha256:78ffbae78c1de05a526c405d07e7e35ceb6fe56a23187e672bbf193280d21312", size = 7951, upload-time = "2026-12-01T13:47:14.251Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/42/cd/420740fed2942b78a67806e458575cb6d589031af6a25fbfb1ad3ab4ae44/py_plt_styler-0.0.15-py3-none-any.whl", hash = "sha256:d9df910b7d742b3099b792a49d250f2dfb94cc11a4dad329eff8023c54eb58d5", size = 10218, upload-time = "2026-12-01T13:47:13.007Z" },
 ]
 
 [[package]]
