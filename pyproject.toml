@@ -1,0 +1,27 @@
+[project]
+name = "cellnav"
+version = "0.0.10"
+description = "A framework implementation to of 3D methods for data representation, surface reconstruction and geodesic distance measures built on top of the Open3D and rustworkx libraries. The framework is designed to be easily extendable and to provide a unified interface for different methods. It is intended to be used for research and development in the field of 3D data processing and analysis."
+readme = "README.md"
+authors = [
+    { name = "Bela Vogler", email = "bela.vogler@uni-jena.de" }
+]
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "open3d>=0.20.0",
+    "overrides>=7.7.0",
+    "pltstyler>=0.0.11",
+    "py-file-dialog>=0.0.6",
+    "pymeshfix>=0.18.1",
+    "rustworkx>=0.18.1",
+    "tqdm>=4.70.1",
+]
+
+[project.scripts]
+cellnav = "cellnav:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
