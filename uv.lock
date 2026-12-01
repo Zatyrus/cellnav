@@ -80,7 +80,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "open3d", specifier = ">=0.20.0" },
     { name = "overrides", specifier = ">=7.7.0" },
-    { name = "py-file-dialog", specifier = ">=0.0.6" },
+    { name = "py-file-dialog", specifier = ">=0.0.8" },
     { name = "py-plt-styler", specifier = ">=0.0.15" },
     { name = "pymeshfix", specifier = ">=0.18.1" },
     { name = "rustworkx", specifier = ">=0.18.1" },
@@ -1215,11 +1215,11 @@ wheels = [
 
 [[package]]
 name = "py-file-dialog"
-version = "0.0.6"
+version = "0.0.8"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/aa/d5/22e71e941c0d368872b47447e81fa76d0d801f4992910a51c7717af710c1/py_file_dialog-0.0.6.tar.gz", hash = "sha256:c18621f5ad35086f472ad04433d806e206cba397e53ded417d148371a009b777", size = 4314, upload-time = "2026-12-01T13:21:53.032Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/91/46/22cffb4edc18c14fa3664d9acebce9bc6d320be3244aa263d082520a5d2d/py_file_dialog-0.0.8.tar.gz", hash = "sha256:54691e233caa231b01eeb6255c81b62d74b93fb061f5b4590619ffa0fd605b8b", size = 4364, upload-time = "2026-12-01T14:35:19.454Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/05/35/b9778b65d319a641df1395c043853bb68bef56d86fc4747a49ae7a34cf84/py_file_dialog-0.0.6-py3-none-any.whl", hash = "sha256:aef1acdb4510b005834b7470dae68be58d1a40b27505289923840641f78dc1ae", size = 5166, upload-time = "2026-12-01T13:21:50.223Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/8b/9c9a4ac797e8aefec7219e59c971b1782e0714c0ff5dc2627704351a7513/py_file_dialog-0.0.8-py3-none-any.whl", hash = "sha256:213343dada642d23fc7a789c41f0bade050832cfd5637dc2f1c8b11c4f43cda3", size = 5211, upload-time = "2026-12-01T14:35:17.251Z" },
 ]
 
 [[package]]
