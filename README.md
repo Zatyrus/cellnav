@@ -12,7 +12,7 @@ distances, or develop workflows with synthetic 3D data. Its shortest-path
 distances are measured along graph edges: they approximate surface geodesics,
 with accuracy determined by the reconstructed geometry and graph connectivity.
 
-[![Python 3.12–3.14](https://img.shields.io/badge/python-3.12%E2%80%933.14-blue)](https://www.python.org/)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/)
 [![PyPI](https://img.shields.io/pypi/v/cellnav)](https://pypi.org/project/cellnav/)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 

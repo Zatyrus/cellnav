@@ -149,7 +149,7 @@ shortest-path analysis through a common set of geometry objects.</p>
 distances, or develop workflows with synthetic 3D data. Its shortest-path
 distances are measured along graph edges: they approximate surface geodesics,
 with accuracy determined by the reconstructed geometry and graph connectivity.</p>
-<p><a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.12%E2%80%933.14-blue" alt="Python 3.12–3.14"></a>
+<p><a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.12%2B-blue" alt="Python 3.12+"></a>
 <a href="https://pypi.org/project/cellnav/"><img src="https://img.shields.io/pypi/v/cellnav" alt="PyPI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="License: Apache 2.0"></a></p>
 <p><a href="#installation">Installation</a> · <a href="#quick-start">Quick start</a> ·
@@ -412,9 +412,7 @@ output.mkdir(exist_ok=<span class="hljs-literal">True</span>)
 cloud.save(<span class="hljs-built_in">str</span>(output / <span class="hljs-string">&quot;points.ply&quot;</span>))
 mesh.save(<span class="hljs-built_in">str</span>(output / <span class="hljs-string">&quot;surface.ply&quot;</span>))
 graph.save(<span class="hljs-built_in">str</span>(output / <span class="hljs-string">&quot;surface_graph.npz&quot;</span>), compress=<span class="hljs-literal">True</span>)
-np.savetxt(
-    output / <span class="hljs-string">&quot;path.csv&quot;</span>, path_xyz, delimiter=<span class="hljs-string">&quot;,&quot;</span>, header=<span class="hljs-string">&quot;x,y,z&quot;</span>, comments=<span class="hljs-string">&quot;&quot;</span>
-)
+np.savetxt(output / <span class="hljs-string">&quot;path.csv&quot;</span>, path_xyz, delimiter=<span class="hljs-string">&quot;,&quot;</span>, header=<span class="hljs-string">&quot;x,y,z&quot;</span>, comments=<span class="hljs-string">&quot;&quot;</span>)
 
 restored_graph = SurfaceGraph.from_npz(<span class="hljs-built_in">str</span>(output / <span class="hljs-string">&quot;surface_graph.npz&quot;</span>))
 restored_distance = restored_graph.get_shortest_distance(source, target)

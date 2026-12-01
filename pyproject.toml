@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "Bela Vogler", email = "bela.vogler@uni-jena.de" }
 ]
-requires-python = ">=3.12,<3.15"
+requires-python = ">=3.12"
 dependencies = [
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
