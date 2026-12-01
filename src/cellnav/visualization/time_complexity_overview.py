@@ -1,9 +1,9 @@
 # dependencies
-import numpy as np
-from typing import Union
+
 import matplotlib.figure
-from PltStyler import PltStyler
 import matplotlib.pyplot as plt
+import numpy as np
+from py_plt_styler import py_plt_styler
 
 __all__ = ["time_complexity_overview"]
 
@@ -11,7 +11,7 @@ __all__ = ["time_complexity_overview"]
 # %% Time complexity functions for shortest path algorithms
 def time_complexity_overview(
     max_V: int = 5000, max_E: int = 5000, return_fig: bool = False
-) -> Union[matplotlib.figure.Figure, None]:
+) -> matplotlib.figure.Figure | None:
     """
     A utility function to visualize the time complexity of different shortest path algorithms
     (Dijkstra, Bellman-Ford, Floyd-Warshall, A*) as a function of the number of vertices (V) and edges (E) in a graph.
@@ -26,7 +26,7 @@ def time_complexity_overview(
     """
 
     # stylesheet for plotting
-    PltStyler().set_stylesheet("bright").set_font(size=11).apply()
+    py_plt_styler().set_stylesheet("bright").set_font(size=11).apply()
 
     fig, axs = plt.subplots(2, 1, figsize=(8, 5), dpi=100)
     fig.subplots_adjust(hspace=0.5)
@@ -47,9 +47,7 @@ def time_complexity_overview(
             V,
             time_complexity,
             label=algorithm,
-            color=["r", "g", "b", "orange"][
-                list(time_compelxities.keys()).index(algorithm)
-            ],
+            color=["r", "g", "b", "orange"][list(time_compelxities).index(algorithm)],
         )
 
     axs[0].set_xlabel("Number of Vertices (V)")
@@ -73,9 +71,7 @@ def time_complexity_overview(
             E,
             time_complexity,
             label=algorithm,
-            color=["r", "g", "b", "orange"][
-                list(time_compelxities.keys()).index(algorithm)
-            ],
+            color=["r", "g", "b", "orange"][list(time_compelxities).index(algorithm)],
         )
 
     axs[1].set_xlabel("Number of Edges (E)")

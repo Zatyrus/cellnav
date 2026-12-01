@@ -1,25 +1,24 @@
 ## dependencies
 import os
 import sys
-import numpy as np
-import open3d as o3d
+
 import matplotlib.axes
 import matplotlib.figure
-
-from overrides import overrides
 import matplotlib.pyplot as plt
-from PltStyler import PltStyler
+import numpy as np
+import open3d as o3d
+from overrides import overrides
+from py_plt_styler import py_plt_styler
 
 if sys.platform.startswith("win"):
-    import PyFileDialogue as pyfd
+    import py_file_dialog as pyfd
 else:
     pyfd = None  # placeholder for non-Windows systems, as tkinter is not supported on Unix-based systems
 
-from typing import Any, Dict, List, Tuple, Union, Optional
+from typing import Any, Self, Union
 
 ## custom dependencies
 from cellnav.core.containers.geometry_base import GeometryBase
-
 
 __all__ = ["PointCloud"]
 
@@ -41,7 +40,7 @@ class PointCloud(GeometryBase):
     # %% Classmethods
     @classmethod
     @overrides
-    def from_ply(cls, file_path: Optional[str] = None, **kwargs) -> "PointCloud":
+    def from_ply(cls, file_path: str | None = None, **kwargs) -> "PointCloud":
         if file_path is None or not os.path.isfile(os.path.abspath(file_path)):
             if pyfd is None:
                 raise RuntimeError(
@@ -64,9 +63,7 @@ class PointCloud(GeometryBase):
 
     @classmethod
     @overrides
-    def from_dict(
-        cls, geometry_dict: Dict[str, Optional[Any]], **kwargs
-    ) -> "PointCloud":
+    def from_dict(cls, geometry_dict: dict[str, Any | None], **kwargs) -> "PointCloud":
         if "points" not in geometry_dict:
             raise ValueError(
                 "Input dictionary must contain a 'points' key with the point cloud data."
@@ -83,7 +80,7 @@ class PointCloud(GeometryBase):
 
     @classmethod
     def from_numpy(
-        cls, table: Union[np.ndarray, List[List[float]]], **kwargs
+        cls, table: np.ndarray | list[list[float]], **kwargs
     ) -> "PointCloud":
         """Build a PointCloud object from a numpy array of shape (N, 3) representing N points in 3D space.
 
@@ -254,8 +251,8 @@ class PointCloud(GeometryBase):
     # %% Data Manipulation
     def scale_axis(
         self,
-        scale_factors: Tuple[float, float, float],
-        center: Union[np.ndarray, bool] = True,
+        scale_factors: tuple[float, float, float],
+        center: np.ndarray | bool = True,
         inplace: bool = True,
     ) -> "PointCloud":
         """
@@ -378,7 +375,7 @@ class PointCloud(GeometryBase):
     # %% Measurement plots
     def plot_spread_of_points_around_center(
         self, dpi: int = 100, style: str = "bright", return_fig: bool = False
-    ) -> Optional[Tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]]:
+    ) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes] | None:
         """Generate a boxplot showing the spread of points in the point cloud around the center of mass.
 
         Args:
@@ -395,8 +392,8 @@ class PointCloud(GeometryBase):
         )
 
         # apply a stylesheet for better aesthetics
-        PltStyler().set_stylesheet(style).set_font(size=12).apply()
-        default_boxplot_params = PltStyler().get_default_parameters("boxplot")
+        py_plt_styler().set_stylesheet(style).set_font(size=12).apply()
+        default_boxplot_params = py_plt_styler().get_default_parameters("boxplot")
         default_boxplot_params.update({"showmeans": False, "vert": False})
 
         # histogram of distances to center of mass
@@ -413,7 +410,7 @@ class PointCloud(GeometryBase):
             marker="x",
             s=100,
             zorder=3,
-            label="Mean: {:.2e} m".format(np.mean(distance_to_center_of_mass)),
+            label=f"Mean: {np.mean(distance_to_center_of_mass):.2e} m",
         )
 
         # layout
@@ -433,7 +430,7 @@ class PointCloud(GeometryBase):
         style="bright",
         legend: bool = False,
         return_fig: bool = False,
-    ) -> Optional[Tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]]:
+    ) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes] | None:
         """Generate 2D histograms of the point cloud in the XY, XZ, and YZ planes, showing the distribution of points in each plane.
 
         Args:
@@ -453,7 +450,7 @@ class PointCloud(GeometryBase):
         axes_key = {0: "X", 1: "Y", 2: "Z"}
 
         # apply a stylesheet for better aesthetics
-        PltStyler().set_stylesheet(style).set_font(size=12).apply()
+        py_plt_styler().set_stylesheet(style).set_font(size=12).apply()
 
         # 2d histogram of points in XY plane
         fig, axs = plt.subplots(1, 3, figsize=(15, 5), dpi=dpi)
@@ -511,11 +508,11 @@ class PointCloud(GeometryBase):
     def plot_dNN_for(
         self,
         *args: Union["PointCloud", o3d.geometry.PointCloud],
-        x_lim: Optional[Tuple[float, float]] = None,
+        x_lim: tuple[float, float] | None = None,
         dpi: int = 100,
         style: str = "bright",
         return_fig: bool = False,
-    ) -> Optional[Tuple[matplotlib.figure.Figure, List[matplotlib.axes.Axes]]]:
+    ) -> tuple[matplotlib.figure.Figure, list[matplotlib.axes.Axes]] | None:
         """
         For all provided point cloud objects, compute the nearest neighbor distances (dNN) and
         generate boxplots to visualize the distribution of dNN values for each point cloud.
@@ -531,8 +528,8 @@ class PointCloud(GeometryBase):
             Optional[Tuple[matplotlib.figure.Figure, List[matplotlib.axes.Axes]]]: The matplotlib figure and axes if `return_fig` is True, otherwise None.
         """
         # apply a stylesheet for better aesthetics
-        PltStyler().set_stylesheet(style).set_font(size=12).apply()
-        default_boxplot_params = PltStyler().get_default_parameters("boxplot")
+        py_plt_styler().set_stylesheet(style).set_font(size=12).apply()
+        default_boxplot_params = py_plt_styler().get_default_parameters("boxplot")
         default_boxplot_params.update({"showmeans": False, "vert": False})
 
         colors = ["lightblue", "lightcoral", "lightgreen", "lightyellow", "lightgray"]
@@ -575,7 +572,7 @@ class PointCloud(GeometryBase):
                 marker="x",
                 s=100,
                 zorder=3,
-                label="Mean: {:.2e} m".format(np.mean(dNN[i])),
+                label=f"Mean: {np.mean(dNN[i]):.2e} m",
             )
 
         # layout
@@ -598,7 +595,7 @@ class PointCloud(GeometryBase):
             plt.show()
 
     # %% Nearest Neighbor Search
-    def get_kNN(self, point: np.ndarray, k: int) -> Tuple[np.ndarray, np.ndarray]:
+    def get_kNN(self, point: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
         """Return the coordinates and indices of the k nearest neighbors of a given point in the point cloud.
 
         Args:
@@ -615,7 +612,7 @@ class PointCloud(GeometryBase):
 
     def get_radiusNN(
         self, point: np.ndarray, radius: float
-    ) -> Tuple[np.ndarray, np.ndarray]:
+    ) -> tuple[np.ndarray, np.ndarray]:
         """Return the coordinates and indices of all neighbors within a specified radius of a given point in the point cloud.
 
         Args:
@@ -630,7 +627,7 @@ class PointCloud(GeometryBase):
         )
         return np.asarray(self._geometry.points)[idx], idx
 
-    def kNN_search(self, k: int) -> Tuple[np.ndarray, np.ndarray]:
+    def kNN_search(self, k: int) -> tuple[np.ndarray, np.ndarray]:
         """For each point in the point cloud, return the indices and distances of its k nearest neighbors.
 
         Args:
@@ -656,7 +653,7 @@ class PointCloud(GeometryBase):
 
     def radiusNN_search(
         self, radius: float
-    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """For each point in the point cloud, return the indices, distances, and splits of its neighbors within a specified radius.
 
         Args:
@@ -686,7 +683,7 @@ class PointCloud(GeometryBase):
 
     # %% IO
     @overrides
-    def save(self, file_path: Optional[str] = None) -> None:
+    def save(self, file_path: str | None = None) -> None:
         if file_path is None or not os.path.isdir(
             os.path.dirname(os.path.abspath(file_path))
         ):
@@ -706,7 +703,7 @@ class PointCloud(GeometryBase):
         o3d.io.write_point_cloud(os.path.abspath(file_path), self._geometry)
 
     @overrides
-    def load(self, file_path: Optional[str] = None) -> None:
+    def load(self, file_path: str | None = None) -> None:
         if file_path is None or not os.path.isfile(os.path.abspath(file_path)):
             if pyfd is None:
                 raise RuntimeError(
@@ -722,7 +719,7 @@ class PointCloud(GeometryBase):
         self._geometry = o3d.io.read_point_cloud(os.path.abspath(file_path))
 
     @overrides
-    def to_dict(self) -> Dict[str, Optional[Any]]:
+    def to_dict(self) -> dict[str, Any | None]:
         return {
             "points": np.asarray(self._geometry.points).tolist(),
             "colors": np.asarray(self._geometry.colors).tolist()
@@ -764,13 +761,13 @@ class PointCloud(GeometryBase):
     @overrides
     def __add__(self, other: "GeometryBase") -> "PointCloud":
         if not isinstance(other, PointCloud):
-            raise ValueError("Can only add another PointCloud object.")
+            raise TypeError("Can only add another PointCloud object.")
         return PointCloud.from_o3d(self._geometry + other._geometry)
 
     @overrides
     def __sub__(self, other: "GeometryBase") -> "PointCloud":
         if not isinstance(other, PointCloud):
-            raise ValueError("Can only subtract another PointCloud object.")
+            raise TypeError("Can only subtract another PointCloud object.")
 
         # compute the set difference of the points in self and other
         new_points = np.array(
@@ -805,17 +802,17 @@ class PointCloud(GeometryBase):
         return PointCloud.from_o3d(new_pcd)
 
     @overrides
-    def __iadd__(self, other: "GeometryBase") -> "PointCloud":
+    def __iadd__(self, other: "GeometryBase") -> "Self":
         if not isinstance(other, PointCloud):
-            raise ValueError("Can only add another PointCloud object.")
+            raise TypeError("Can only add another PointCloud object.")
         new_geometry = self._geometry + other._geometry
         self._geometry = new_geometry
         return self
 
     @overrides
-    def __isub__(self, other: "GeometryBase") -> "PointCloud":
+    def __isub__(self, other: "GeometryBase") -> "Self":
         if not isinstance(other, PointCloud):
-            raise ValueError("Can only subtract another PointCloud object.")
+            raise TypeError("Can only subtract another PointCloud object.")
 
         # compute the set difference of the points in self and other
         new_points = np.array(
@@ -861,9 +858,7 @@ class PointCloud(GeometryBase):
         return self._geometry.points
 
     @points.setter
-    def points(
-        self, point_array: Union[np.ndarray, o3d.utility.Vector3dVector]
-    ) -> None:
+    def points(self, point_array: np.ndarray | o3d.utility.Vector3dVector) -> None:
         """Set the points of the point cloud.
 
         Args:
@@ -875,14 +870,12 @@ class PointCloud(GeometryBase):
 
     @property
     @overrides
-    def colors(self) -> Union[np.ndarray, o3d.utility.Vector3dVector]:
+    def colors(self) -> np.ndarray | o3d.utility.Vector3dVector:
         return self._geometry.colors
 
     @colors.setter
     @overrides
-    def colors(
-        self, color_array: Union[np.ndarray, o3d.utility.Vector3dVector]
-    ) -> None:
+    def colors(self, color_array: np.ndarray | o3d.utility.Vector3dVector) -> None:
         if isinstance(color_array, np.ndarray):
             color_array = o3d.utility.Vector3dVector(color_array)
         self._geometry.colors = color_array

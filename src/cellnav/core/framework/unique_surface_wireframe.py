@@ -1,19 +1,19 @@
 ## dependencies
 import os
 import sys
+from typing import Any
+
 import numpy as np
 import open3d as o3d
-from typing import Any, Dict, Optional
 from overrides import overrides
 
 if sys.platform.startswith("win"):
-    import PyFileDialogue as pyfd
+    import py_file_dialog as pyfd
 else:
     pyfd = None  # placeholder for non-Windows systems, as tkinter is not supported on Unix-based systems
 
 ## custom dependency imports
 from cellnav.core.framework.surface_wireframe import SurfaceWireframe
-
 
 __all__ = ["UniqueSurfaceWireframe"]
 
@@ -55,7 +55,7 @@ class UniqueSurfaceWireframe(SurfaceWireframe):
     @classmethod
     @overrides
     def from_ply(
-        cls, file_path: Optional[str] = None, **kwargs
+        cls, file_path: str | None = None, **kwargs
     ) -> "UniqueSurfaceWireframe":
         if file_path is None or not os.path.isfile(file_path):
             if pyfd is None:
@@ -96,7 +96,7 @@ class UniqueSurfaceWireframe(SurfaceWireframe):
     @classmethod
     @overrides
     def from_dict(
-        cls, geometry_dict: Dict[str, Optional[Any]], **kwargs
+        cls, geometry_dict: dict[str, Any | None], **kwargs
     ) -> "UniqueSurfaceWireframe":
         """Make a UniqueSurfaceWireframe from a dictionary representation of the geometry.
 

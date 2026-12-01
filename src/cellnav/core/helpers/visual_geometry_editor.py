@@ -1,16 +1,16 @@
 ## Dependencies
+
 import open3d as o3d
-from typing import Union
 
 __all__ = ["visual_geometry_editor"]
 
 
 def visual_geometry_editor(
-    geometry: Union[
-        o3d.geometry.PointCloud, o3d.geometry.TriangleMesh, o3d.geometry.LineSet
-    ],
+    geometry: o3d.geometry.PointCloud
+    | o3d.geometry.TriangleMesh
+    | o3d.geometry.LineSet,
     full_screen: bool = False,
-) -> Union[o3d.geometry.PointCloud, o3d.geometry.TriangleMesh, o3d.geometry.LineSet]:
+) -> o3d.geometry.PointCloud | o3d.geometry.TriangleMesh | o3d.geometry.LineSet:
     """
     Spin up the Open3D visualizer in editing mode, which allows the user to interactively select points on the geometry.
     After the user finishes editing and closes the visualizer, the edited geometry can be returned as either a new object or by modifying the original object in place.

@@ -1,20 +1,20 @@
 ## dependencies
 import os
 import sys
+from typing import Any, Self
+
 import numpy as np
 import open3d as o3d
-from typing import Any, Dict, Union, Optional
 from overrides import overrides
 
 if sys.platform.startswith("win"):
-    import PyFileDialogue as pyfd
+    import py_file_dialog as pyfd
 else:
     pyfd = None  # placeholder for non-Windows systems, as tkinter is not supported on Unix-based systems
 
 ## custom dependencies
 from cellnav.core.containers.geometry_base import GeometryBase
 from cellnav.core.helpers.alpha_shape_helper import AlphaShapeHelper
-
 
 __all__ = ["SurfaceMesh"]
 
@@ -35,7 +35,7 @@ class SurfaceMesh(GeometryBase):
     # %% Classmethods
     @classmethod
     @overrides
-    def from_ply(cls, file_path: Optional[str] = None, **kwargs) -> "SurfaceMesh":
+    def from_ply(cls, file_path: str | None = None, **kwargs) -> "SurfaceMesh":
         if file_path is None or not os.path.isfile(os.path.abspath(file_path)):
             if pyfd is None:
                 raise RuntimeError(
@@ -58,9 +58,7 @@ class SurfaceMesh(GeometryBase):
 
     @classmethod
     @overrides
-    def from_dict(
-        cls, geometry_dict: Dict[str, Optional[Any]], **kwargs
-    ) -> "SurfaceMesh":
+    def from_dict(cls, geometry_dict: dict[str, Any | None], **kwargs) -> "SurfaceMesh":
         vertices = o3d.utility.Vector3dVector(geometry_dict["vertices"])
         triangles = o3d.utility.Vector3iVector(geometry_dict["triangles"])
         geometry = o3d.geometry.TriangleMesh(vertices=vertices, triangles=triangles)
@@ -320,7 +318,7 @@ class SurfaceMesh(GeometryBase):
 
     # %% IO
     @overrides
-    def save(self, file_path: Optional[str] = None) -> None:
+    def save(self, file_path: str | None = None) -> None:
         if file_path is None or not os.path.isdir(
             os.path.dirname(os.path.abspath(file_path))
         ):
@@ -340,7 +338,7 @@ class SurfaceMesh(GeometryBase):
         o3d.io.write_triangle_mesh(os.path.abspath(file_path), self._geometry)
 
     @overrides
-    def load(self, file_path: Optional[str] = None) -> None:
+    def load(self, file_path: str | None = None) -> None:
         if file_path is None or not os.path.isfile(os.path.abspath(file_path)):
             if pyfd is None:
                 raise RuntimeError(
@@ -356,7 +354,7 @@ class SurfaceMesh(GeometryBase):
         self._geometry = o3d.io.read_triangle_mesh(os.path.abspath(file_path))
 
     @overrides
-    def to_dict(self) -> Dict[str, Optional[Any]]:
+    def to_dict(self) -> dict[str, Any | None]:
         return {
             "vertices": np.asarray(self._geometry.vertices).tolist(),
             "triangles": np.asarray(self._geometry.triangles).tolist(),
@@ -395,7 +393,7 @@ class SurfaceMesh(GeometryBase):
         )
 
     @overrides
-    def __iadd__(self, other: "GeometryBase") -> "SurfaceMesh":
+    def __iadd__(self, other: "GeometryBase") -> "Self":
         if not isinstance(other, SurfaceMesh):
             raise TypeError(
                 f"Unsupported operand type(s) for +=: 'SurfaceMesh' and '{type(other).__name__}'"
@@ -404,7 +402,7 @@ class SurfaceMesh(GeometryBase):
         return self
 
     @overrides
-    def __isub__(self, other: "GeometryBase") -> "SurfaceMesh":
+    def __isub__(self, other: "GeometryBase") -> "Self":
         if not isinstance(other, SurfaceMesh):
             raise TypeError(
                 f"Unsupported operand type(s) for -=: 'SurfaceMesh' and '{type(other).__name__}'"
@@ -424,7 +422,7 @@ class SurfaceMesh(GeometryBase):
         return self._geometry.vertices
 
     @vertices.setter
-    def vertices(self, vertex_array: Union[np.ndarray, o3d.utility.Vector3dVector]):
+    def vertices(self, vertex_array: np.ndarray | o3d.utility.Vector3dVector):
         """Set the vertices of the mesh using either a numpy array or an open3d Vector3dVector.
 
         Args:
@@ -445,7 +443,7 @@ class SurfaceMesh(GeometryBase):
         return self._geometry.triangles
 
     @triangles.setter
-    def triangles(self, triangle_array: Union[np.ndarray, o3d.utility.Vector3iVector]):
+    def triangles(self, triangle_array: np.ndarray | o3d.utility.Vector3iVector):
         """Set the triangles of the mesh using either a numpy array or an open3d Vector3iVector, where each triangle is represented by the indices of its three vertices.
 
         Args:
@@ -457,14 +455,12 @@ class SurfaceMesh(GeometryBase):
 
     @property
     @overrides
-    def colors(self) -> Union[np.ndarray, o3d.utility.Vector3dVector]:
+    def colors(self) -> np.ndarray | o3d.utility.Vector3dVector:
         return self._geometry.vertex_colors
 
     @colors.setter
     @overrides
-    def colors(
-        self, color_array: Union[np.ndarray, o3d.utility.Vector3dVector]
-    ) -> None:
+    def colors(self, color_array: np.ndarray | o3d.utility.Vector3dVector) -> None:
         if isinstance(color_array, np.ndarray):
             color_array = o3d.utility.Vector3dVector(color_array)
         self._geometry.vertex_colors = color_array

@@ -1,19 +1,19 @@
 ## dependencies
 import os
 import sys
+from typing import Any, Self
+
 import numpy as np
 import open3d as o3d
-from typing import Any, Dict, Union, Optional
 from overrides import overrides
 
 if sys.platform.startswith("win"):
-    import PyFileDialogue as pyfd
+    import py_file_dialog as pyfd
 else:
     pyfd = None  # placeholder for non-Windows systems, as tkinter is not supported on Unix-based systems
 
 ## custom dependencies
 from cellnav.core.containers.geometry_base import GeometryBase
-
 
 __all__ = ["SurfaceWireframe"]
 
@@ -34,7 +34,7 @@ class SurfaceWireframe(GeometryBase):
     # %% Classmethods
     @classmethod
     @overrides
-    def from_ply(cls, file_path: Optional[str] = None, **kwargs) -> "SurfaceWireframe":
+    def from_ply(cls, file_path: str | None = None, **kwargs) -> "SurfaceWireframe":
         if file_path is None or not os.path.isfile(os.path.abspath(file_path)):
             if pyfd is None:
                 raise RuntimeError(
@@ -58,7 +58,7 @@ class SurfaceWireframe(GeometryBase):
     @classmethod
     @overrides
     def from_dict(
-        cls, geometry_dict: Dict[str, Optional[Any]], **kwargs
+        cls, geometry_dict: dict[str, Any | None], **kwargs
     ) -> "SurfaceWireframe":
         points = o3d.utility.Vector3dVector(geometry_dict["points"])
         lines = o3d.utility.Vector2iVector(geometry_dict["lines"])
@@ -122,7 +122,7 @@ class SurfaceWireframe(GeometryBase):
 
     # %% IO
     @overrides
-    def save(self, file_path: Optional[str] = None) -> None:
+    def save(self, file_path: str | None = None) -> None:
         if file_path is None or not os.path.isdir(
             os.path.dirname(os.path.abspath(file_path))
         ):
@@ -142,7 +142,7 @@ class SurfaceWireframe(GeometryBase):
         o3d.io.write_line_set(os.path.abspath(file_path), self._geometry)
 
     @overrides
-    def load(self, file_path: Optional[str] = None) -> None:
+    def load(self, file_path: str | None = None) -> None:
         if file_path is None or not os.path.isfile(os.path.abspath(file_path)):
             if pyfd is None:
                 raise RuntimeError(
@@ -158,7 +158,7 @@ class SurfaceWireframe(GeometryBase):
         self._geometry = o3d.io.read_line_set(os.path.abspath(file_path))
 
     @overrides
-    def to_dict(self) -> Dict[str, Optional[Any]]:
+    def to_dict(self) -> dict[str, Any | None]:
         return {
             "points": np.asarray(self._geometry.points).tolist(),
             "lines": np.asarray(self._geometry.lines).tolist(),
@@ -198,7 +198,7 @@ class SurfaceWireframe(GeometryBase):
         )
 
     @overrides
-    def __iadd__(self, other: "GeometryBase") -> "SurfaceWireframe":
+    def __iadd__(self, other: "GeometryBase") -> "Self":
         if not isinstance(other, SurfaceWireframe):
             raise TypeError(
                 f"Unsupported operand type(s) for +=: 'SurfaceWireframe' and '{type(other).__name__}'"
@@ -209,7 +209,7 @@ class SurfaceWireframe(GeometryBase):
         return self
 
     @overrides
-    def __isub__(self, other: "GeometryBase") -> "SurfaceWireframe":
+    def __isub__(self, other: "GeometryBase") -> "Self":
         if not isinstance(other, SurfaceWireframe):
             raise TypeError(
                 f"Unsupported operand type(s) for -=: 'SurfaceWireframe' and '{type(other).__name__}'"
@@ -230,7 +230,7 @@ class SurfaceWireframe(GeometryBase):
         return self._geometry.points
 
     @points.setter
-    def points(self, point_array: Union[np.ndarray, o3d.utility.Vector3dVector]):
+    def points(self, point_array: np.ndarray | o3d.utility.Vector3dVector):
         """Set the points of the surface wireframe using either a numpy array or an open3d Vector3dVector.
 
         Args:
@@ -252,9 +252,9 @@ class SurfaceWireframe(GeometryBase):
     @lines.setter
     def lines(
         self,
-        line_array: Union[
-            np.ndarray, o3d.utility.Vector2iVector, o3d.utility.Vector3iVector
-        ],
+        line_array: np.ndarray
+        | o3d.utility.Vector2iVector
+        | o3d.utility.Vector3iVector,
     ):
         """Set the lines of the surface wireframe using either a numpy array or an open3d Vector2iVector or Vector3iVector, where each line is represented by the indices of its two endpoints.
 
@@ -267,14 +267,12 @@ class SurfaceWireframe(GeometryBase):
 
     @property
     @overrides
-    def colors(self) -> Union[np.ndarray, o3d.utility.Vector3dVector]:
+    def colors(self) -> np.ndarray | o3d.utility.Vector3dVector:
         return self._geometry.colors
 
     @colors.setter
     @overrides
-    def colors(
-        self, color_array: Union[np.ndarray, o3d.utility.Vector3dVector]
-    ) -> None:
+    def colors(self, color_array: np.ndarray | o3d.utility.Vector3dVector) -> None:
         if isinstance(color_array, np.ndarray):
             color_array = o3d.utility.Vector3dVector(color_array)
         self._geometry.colors = color_array

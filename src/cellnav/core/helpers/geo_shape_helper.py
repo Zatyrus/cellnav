@@ -1,6 +1,5 @@
 import numpy as np
 import open3d as o3d
-from typing import List, Union
 
 
 class GeoShapeHelper:
@@ -11,9 +10,9 @@ class GeoShapeHelper:
 
     @staticmethod
     def generate_lineset_from_edges(
-        points: Union[List[np.ndarray], np.ndarray, o3d.utility.Vector3dVector],
-        edges: List[tuple],
-        color: Union[List[int], np.ndarray] = [0, 0, 0],
+        points: list[np.ndarray] | np.ndarray | o3d.utility.Vector3dVector,
+        edges: list[tuple],
+        color: list[int] | np.ndarray = [0, 0, 0],
     ) -> o3d.geometry.LineSet:
         """Generate a LineSet from a list of points and edges, with an optional color.
 
@@ -38,8 +37,8 @@ class GeoShapeHelper:
 
     @staticmethod
     def generate_outline(
-        points: Union[List[np.ndarray], np.ndarray, o3d.utility.Vector3dVector],
-        color: Union[List[int], np.ndarray] = [1, 1, 0],
+        points: list[np.ndarray] | np.ndarray | o3d.utility.Vector3dVector,
+        color: list[int] | np.ndarray = [1, 1, 0],
     ) -> o3d.geometry.LineSet:
         """Generate a LineSet representing the outline of a shape defined by a list of points, with an optional color.
 
@@ -64,12 +63,12 @@ class GeoShapeHelper:
 
     @staticmethod
     def generate_sphere_on_point(
-        point: Union[List[float], np.ndarray],
+        point: list[float] | np.ndarray,
         radius: float = 10e-9,
-        color: Union[List[int], np.ndarray] = [1, 0, 0],
+        color: list[int] | np.ndarray = [1, 0, 0],
         resolution: int = 10,
         make_line: bool = False,
-    ) -> Union[o3d.geometry.TriangleMesh, o3d.geometry.LineSet]:
+    ) -> o3d.geometry.TriangleMesh | o3d.geometry.LineSet:
         """
         Generate a sphere on a given point with a specified radius, color, resolution, and an option to make it a line set.
         Making it a line set will create a wireframe representation of the sphere.
@@ -98,11 +97,11 @@ class GeoShapeHelper:
 
     @staticmethod
     def generate_octahedron_on_point(
-        point: Union[List[float], np.ndarray],
+        point: list[float] | np.ndarray,
         radius: float = 10e-9,
-        color: Union[List[int], np.ndarray] = [1, 0, 0],
+        color: list[int] | np.ndarray = [1, 0, 0],
         make_line: bool = False,
-    ) -> Union[o3d.geometry.TriangleMesh, o3d.geometry.LineSet]:
+    ) -> o3d.geometry.TriangleMesh | o3d.geometry.LineSet:
         """
         Generate an octahedron on a given point with a specified radius, color, and an option to make it a line set.
         Making it a line set will create a wireframe representation of the octahedron.
@@ -128,11 +127,11 @@ class GeoShapeHelper:
 
     @staticmethod
     def generate_cube_on_point(
-        point: Union[List[float], np.ndarray],
+        point: list[float] | np.ndarray,
         size: float = 10e-9,
-        color: Union[List[int], np.ndarray] = [1, 0, 0],
+        color: list[int] | np.ndarray = [1, 0, 0],
         make_line: bool = False,
-    ) -> Union[o3d.geometry.TriangleMesh, o3d.geometry.LineSet]:
+    ) -> o3d.geometry.TriangleMesh | o3d.geometry.LineSet:
         """
         Generate a cube on a given point with a specified size, color, and an option to make it a line set.
         Making it a line set will create a wireframe representation of the cube.
@@ -158,12 +157,12 @@ class GeoShapeHelper:
 
     @staticmethod
     def generate_cylinder_on_point(
-        point: Union[List[float], np.ndarray],
+        point: list[float] | np.ndarray,
         radius: float = 10e-9,
         height: float = 10e-9,
-        color: Union[List[int], np.ndarray] = [1, 0, 0],
+        color: list[int] | np.ndarray = [1, 0, 0],
         make_line: bool = False,
-    ) -> Union[o3d.geometry.TriangleMesh, o3d.geometry.LineSet]:
+    ) -> o3d.geometry.TriangleMesh | o3d.geometry.LineSet:
         """
         Generate a cylinder on a given point with a specified radius, height, color, and an option to make it a line set.
         Making it a line set will create a wireframe representation of the cylinder.
@@ -192,11 +191,11 @@ class GeoShapeHelper:
 
     @staticmethod
     def generate_icosahedron_on_point(
-        point: Union[List[float], np.ndarray],
+        point: list[float] | np.ndarray,
         radius: float = 10e-9,
-        color: Union[List[int], np.ndarray] = [1, 0, 0],
+        color: list[int] | np.ndarray = [1, 0, 0],
         make_line: bool = False,
-    ) -> Union[o3d.geometry.TriangleMesh, o3d.geometry.LineSet]:
+    ) -> o3d.geometry.TriangleMesh | o3d.geometry.LineSet:
         """
         Generate an icosahedron on a given point with a specified radius, color, and an option to make it a line set.
         Making it a line set will create a wireframe representation of the icosahedron.
@@ -222,11 +221,11 @@ class GeoShapeHelper:
 
     @staticmethod
     def generate_tetrahedron_on_point(
-        point: Union[List[float], np.ndarray],
+        point: list[float] | np.ndarray,
         radius: float = 10e-9,
-        color: Union[List[int], np.ndarray] = [1, 0, 0],
+        color: list[int] | np.ndarray = [1, 0, 0],
         make_line: bool = False,
-    ) -> Union[o3d.geometry.TriangleMesh, o3d.geometry.LineSet]:
+    ) -> o3d.geometry.TriangleMesh | o3d.geometry.LineSet:
         """
         Generate a tetrahedron on a given point with a specified radius, color, and an option to make it a line set.
         Making it a line set will create a wireframe representation of the tetrahedron.

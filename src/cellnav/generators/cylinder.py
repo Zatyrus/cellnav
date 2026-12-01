@@ -1,6 +1,6 @@
 ## dependencies
+
 import numpy as np
-from typing import Tuple, Union, List
 
 ## custom dependencies
 from cellnav.core.framework.point_cloud import PointCloud
@@ -9,12 +9,12 @@ __all__ = ["generate_cylinder"]
 
 
 def generate_cylinder(
-    center: Union[np.ndarray, Tuple[float, float, float], List[float]],
+    center: np.ndarray | tuple[float, float, float] | list[float],
     radius: float,
     height: float,
     num_points: int = 1000,
     no_faces: bool = False,
-    face_to_surface_ratio: Tuple[float, float] = (0.30, 0.70),
+    face_to_surface_ratio: tuple[float, float] = (0.30, 0.70),
 ) -> PointCloud:
     """
     Generate a point cloud representing a cylinder with a given center, radius, height, and number of points.

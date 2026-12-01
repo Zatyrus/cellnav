@@ -1,23 +1,23 @@
 ## dependencies
+
 import numpy as np
 
-from typing import List, Union
+from cellnav.core.helpers import draw_geometries
 
 ## custom dependencies
 from cellnav.util.make_3d_path import make_3d_path
-from cellnav.core.helpers import draw_geometries
 
 __all__ = ["draw_3d_dataset"]
 
 
 # %% Visualization functions
 def draw_3d_dataset(
-    paths: Union[List[Union[np.ndarray, List[np.ndarray]]], np.ndarray],
-    colors: Union[List[Union[np.ndarray, List[np.ndarray]]], np.ndarray],
+    paths: list[np.ndarray | list[np.ndarray]] | np.ndarray,
+    colors: list[np.ndarray | list[np.ndarray]] | np.ndarray,
     cmap: str = "viridis",
-    scalebar: Union[float, int, bool] = False,
+    scalebar: float | bool = False,
     size: float = 3.0,
-    magnitude: Union[str, float] = "auto",
+    magnitude: str | float = "auto",
     draw_faces: bool = False,
     auto_scale_color: bool = True,
 ) -> None:

@@ -1,6 +1,6 @@
 ## dependencies
+
 import numpy as np
-from typing import Tuple, Union, List
 
 ## custom dependencies
 from cellnav.core.framework.point_cloud import PointCloud
@@ -9,7 +9,7 @@ __all__ = ["generate_circle"]
 
 
 def generate_circle(
-    center: Union[np.ndarray, Tuple[float, float, float], List[float]],
+    center: np.ndarray | tuple[float, float, float] | list[float],
     radius: float,
     num_points: int = 1000,
 ) -> PointCloud:

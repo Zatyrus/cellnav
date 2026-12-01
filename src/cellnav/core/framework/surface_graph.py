@@ -1,16 +1,17 @@
 ## dependencies
 import os
 import sys
+from collections.abc import Callable
+from typing import Any
+
+import matplotlib.figure
 import numpy as np
 import open3d as o3d
 import rustworkx as rx
-import matplotlib.figure
-from rustworkx.visualization import mpl_draw, graphviz_draw
-
-from typing import Callable, Dict, List, Tuple, Union, Optional, Any
+from rustworkx.visualization import graphviz_draw, mpl_draw
 
 if sys.platform.startswith("win"):
-    import PyFileDialogue as pyfd
+    import py_file_dialog as pyfd
 else:
     pyfd = None  # placeholder for non-Windows systems, as tkinter is not supported on Unix-based systems
 
@@ -32,7 +33,6 @@ from cellnav.core.framework.surface_wireframe import SurfaceWireframe
 from cellnav.core.framework.unique_surface_wireframe import UniqueSurfaceWireframe
 from cellnav.util.geometry_transformer import GeometryTransformer
 
-
 __all__ = ["SurfaceGraph"]
 
 
@@ -40,34 +40,32 @@ __all__ = ["SurfaceGraph"]
 class SurfaceGraph:
     # base data
     _vertices: PointCloud
-    _edges: Union[SurfaceWireframe, UniqueSurfaceWireframe]
+    _edges: SurfaceWireframe | UniqueSurfaceWireframe
 
     # graph representation
     _graph: rx.PyGraph
 
     # lookup tables for fast access to edge lengths and distances between nodes
-    _edge_length_LUT: Optional[Dict[Tuple[int, int], float]]
+    _edge_length_LUT: dict[tuple[int, int], float] | None
 
     # optional - can be computed on the fly if not provided, but can be useful to precompute for faster access
-    _distance_LUT: Optional[
-        Union[Dict[int, Dict[int, float]], rx.AllPairsPathLengthMapping]
-    ]
-    _path_LUT: Optional[Union[Dict[int, Dict[int, List[int]]], rx.AllPairsPathMapping]]
-    _distance_matrix: Optional[np.ndarray]  # table of node distances for fast access
+    _distance_LUT: dict[int, dict[int, float]] | rx.AllPairsPathLengthMapping | None
+    _path_LUT: dict[int, dict[int, list[int]]] | rx.AllPairsPathMapping | None
+    _distance_matrix: np.ndarray | None  # table of node distances for fast access
 
     def __init__(
         self,
         vertices: PointCloud,
-        edges: Union[SurfaceWireframe, UniqueSurfaceWireframe],
+        edges: SurfaceWireframe | UniqueSurfaceWireframe,
         graph: rx.PyGraph,
-        edge_length_LUT: Optional[Dict[Tuple[int, int], float]] = None,
-        distance_LUT: Optional[
-            Union[Dict[int, Dict[int, float]], rx.AllPairsPathLengthMapping]
-        ] = None,
-        path_LUT: Optional[
-            Union[Dict[int, Dict[int, List[int]]], rx.AllPairsPathMapping]
-        ] = None,
-        distance_matrix: Optional[np.ndarray] = None,
+        edge_length_LUT: dict[tuple[int, int], float] | None = None,
+        distance_LUT: dict[int, dict[int, float]]
+        | rx.AllPairsPathLengthMapping
+        | None = None,
+        path_LUT: dict[int, dict[int, list[int]]]
+        | rx.AllPairsPathMapping
+        | None = None,
+        distance_matrix: np.ndarray | None = None,
         **kwargs,
     ) -> None:
         """
@@ -97,7 +95,7 @@ class SurfaceGraph:
         self._config = {"verbose": True, "DEBUG": False}
 
         # update from kwargs if provided
-        for key in self._config.keys():
+        for key in self._config:
             if key in kwargs:
                 self._config[key] = kwargs[key]
 
@@ -147,7 +145,7 @@ class SurfaceGraph:
 
     @classmethod
     def from_wireframe(
-        cls, wireframe: Union[SurfaceWireframe, UniqueSurfaceWireframe], **kwargs
+        cls, wireframe: SurfaceWireframe | UniqueSurfaceWireframe, **kwargs
     ) -> "SurfaceGraph":
         """Create a SurfaceGraph from a given surface wireframe by constructing the corresponding graph structure and computing necessary LUTs for graph algorithms.
 
@@ -206,7 +204,7 @@ class SurfaceGraph:
         return cls.from_wireframe(edges, **kwargs)
 
     @classmethod
-    def from_npz(cls, file_path: Optional[str] = None, **kwargs) -> "SurfaceGraph":
+    def from_npz(cls, file_path: str | None = None, **kwargs) -> "SurfaceGraph":
         """
         Load a SurfaceGraph from a .npz file, which contains the serialized data for the vertices, edges, and optional lookup tables for distances and paths.
         If on a Windows system and no file path is provided, a file dialog will be opened to select the .npz file.
@@ -299,7 +297,7 @@ class SurfaceGraph:
         return self._edges.get_lines()
 
     def get_closest_node(
-        self, point: Union[np.ndarray, List[float], Tuple[float, float, float]]
+        self, point: np.ndarray | list[float] | tuple[float, float, float]
     ) -> int:
         """
         Find the node in the graph that is closest to the given point.
@@ -322,10 +320,10 @@ class SurfaceGraph:
     # %% Path and distance queries
     def get_shortest_path(
         self,
-        source: Union[int, List[int], Tuple[int, ...], np.ndarray],
-        target: Union[int, List[int], Tuple[int, ...], np.ndarray],
+        source: int | list[int] | tuple[int, ...] | np.ndarray,
+        target: int | list[int] | tuple[int, ...] | np.ndarray,
         **kwargs,
-    ) -> List[int]:
+    ) -> list[int]:
         """
         Main API function for retrieving the shortest path between two nodes in the surface graph,
         with optional parameters for customizing the pathfinding algorithm and its behavior.
@@ -337,9 +335,9 @@ class SurfaceGraph:
             target (Union[int, List[int], Tuple[int, ...], np.ndarray]): The index or indices of the target node(s) to which to find the shortest path.
 
         Raises:
-            ValueError: If both source and target are lists or arrays, which is not supported. Please provide a single source and a single target.
-            ValueError: If either the source or target node is included in the other list of nodes, which is not supported.
-            ValueError: If the combination of source and target types is invalid.
+            TypeError: If both source and target are lists or arrays, which is not supported. Please provide a single source and a single target.
+            TypeError: If either the source or target node is included in the other list of nodes, which is not supported.
+            TypeError: If the combination of source and target types is invalid.
 
         Returns:
             List[int]: A list of node indices representing the shortest path from source to target. The list will include both the source and target nodes, as well as any intermediate nodes along the path. They are in order from source to target.
@@ -347,19 +345,19 @@ class SurfaceGraph:
         if isinstance(source, (list, tuple, np.ndarray)) and isinstance(
             target, (list, tuple, np.ndarray)
         ):
-            raise ValueError(
+            raise TypeError(
                 "Both source and target cannot be lists or arrays. Please provide a single source and a single target."
             )
 
         ## check for trivial cases where source and target are the same or one is in the other
         if isinstance(source, (list, tuple, np.ndarray)) and isinstance(target, int):
             if target in source:
-                raise ValueError(
+                raise TypeError(
                     "Target node cannot be in the list of source nodes. Please provide a single target node that is not in the source list."
                 )
         if isinstance(source, int) and isinstance(target, (list, tuple, np.ndarray)):
             if source in target:
-                raise ValueError(
+                raise TypeError(
                     "Source node cannot be in the list of target nodes. Please provide a single source node that is not in the target list."
                 )
         if isinstance(source, int) and isinstance(target, int):
@@ -399,10 +397,10 @@ class SurfaceGraph:
 
     def get_shortest_distance(
         self,
-        source: Union[int, List[int], Tuple[int, ...], np.ndarray],
-        target: Union[int, List[int], Tuple[int, ...], np.ndarray],
+        source: int | list[int] | tuple[int, ...] | np.ndarray,
+        target: int | list[int] | tuple[int, ...] | np.ndarray,
         **kwargs,
-    ) -> Union[float, np.ndarray]:
+    ) -> float | np.ndarray:
         """
         Main API function for retrieving the shortest distance between two nodes in the surface graph,
         with optional parameters for customizing the pathfinding algorithm and its behavior.
@@ -522,9 +520,7 @@ class SurfaceGraph:
         return bool(np.any(np.array(self._graph.edges()) < 0))
 
     # %% Graph visualization
-    def draw_graph_with_matplotlib(
-        self, **kwargs
-    ) -> Optional[matplotlib.figure.Figure]:
+    def draw_graph_with_matplotlib(self, **kwargs) -> matplotlib.figure.Figure | None:
         """
         Draw the graph using Matplotlib, with optional parameters for customizing the visualization.
         Don not use this for large graphs, as it can be slow and cluttered. For larger graphs, consider using graphviz_draw instead.
@@ -542,7 +538,7 @@ class SurfaceGraph:
                 "Matplotlib is not installed. Please install matplotlib to use this function."
             )
 
-    def draw_graph_with_graphviz(self, **kwargs) -> Optional[Any]:
+    def draw_graph_with_graphviz(self, **kwargs) -> Any | None:
         """
         Draw the graph using Graphviz, with optional parameters for customizing the visualization.
         Graphviz is generally more efficient and produces clearer visualizations for larger graphs
@@ -563,7 +559,7 @@ class SurfaceGraph:
                 "Graphviz is not installed. Please install graphviz to use this function."
             )
 
-    def visualize(self, scalebar: Union[bool, int, float] = False) -> None:
+    def visualize(self, scalebar: bool | float = False) -> None:
         """
         Visualize the surface graph in 3D using Open3D, with the vertices and edges of the graph represented as a point cloud and line set, respectively.
         This function provides an interactive 3D visualization of the surface graph, allowing for rotation, zooming, and panning to explore the structure of the graph.
@@ -576,7 +572,7 @@ class SurfaceGraph:
         """
         self._vertices.visualize_with(self._edges, scalebar=scalebar)
 
-    def visualize_with(self, *args, scalebar: Union[bool, int, float] = False) -> None:
+    def visualize_with(self, *args, scalebar: bool | float = False) -> None:
         """
         Visualize the surface graph in 3D using Open3D, with the vertices and edges of the graph represented as a point cloud and line set, respectively.
         This function allows for additional geometries to be visualized alongside the surface graph, providing a more comprehensive view of the spatial relationships between different structures.
@@ -594,7 +590,7 @@ class SurfaceGraph:
         self,
         source: int,
         target: int,
-        weight_fn: Optional[Callable] = float,
+        weight_fn: Callable | None = float,
         default_weight: float = 1.0,
     ) -> rx.PathMapping:
         """
@@ -629,7 +625,7 @@ class SurfaceGraph:
         self,
         source: int,
         target: int,
-        weight_fn: Optional[Callable] = float,
+        weight_fn: Callable | None = float,
         default_weight: float = 1.0,
     ) -> rx.PathMapping:
         """
@@ -655,7 +651,7 @@ class SurfaceGraph:
 
     # %% Shortest distance algorithm - source -> target
     def dijkstra_shortest_distance(
-        self, source: int, target: int, weight_fn: Optional[Callable] = float
+        self, source: int, target: int, weight_fn: Callable | None = float
     ) -> rx.PathLengthMapping:
         """
         Compute the shortest distance between a source node and a target node in the graph using Dijkstra's algorithm,
@@ -681,7 +677,7 @@ class SurfaceGraph:
         )
 
     def bellman_ford_shortest_distance(
-        self, source: int, target: int, weight_fn: Optional[Callable] = float
+        self, source: int, target: int, weight_fn: Callable | None = float
     ) -> rx.PathLengthMapping:
         """
         Compute the shortest distance between a source node and a target node in the graph using Bellman-Ford algorithm,
@@ -701,7 +697,7 @@ class SurfaceGraph:
 
     # %% Shortest path algorithm - all pairs
     def dijkstra_shortest_path_global(
-        self, weight_fn: Optional[Callable] = float
+        self, weight_fn: Callable | None = float
     ) -> rx.AllPairsPathMapping:
         """
         Compute the shortest paths between all pairs of nodes in the graph using Dijkstra's algorithm,
@@ -726,7 +722,7 @@ class SurfaceGraph:
         return self._path_LUT
 
     def bellman_ford_shortest_path_global(
-        self, weight_fn: Optional[Callable] = float
+        self, weight_fn: Callable | None = float
     ) -> rx.AllPairsPathMapping:
         """
         Compute the shortest paths between all pairs of nodes in the graph using Bellman-Ford algorithm,
@@ -745,7 +741,7 @@ class SurfaceGraph:
 
     def floyd_warshall_shortest_paths_global(
         self,
-        weight_fn: Optional[Callable] = float,
+        weight_fn: Callable | None = float,
         default_weight: float = 1.0,
         parallel_threshold: int = 300,
     ) -> rx.AllPairsPathLengthMapping:
@@ -771,7 +767,7 @@ class SurfaceGraph:
 
     # %% Shortest distance algorithm - all pairs
     def dijkstra_shortest_distance_global(
-        self, weight_fn: Optional[Callable] = float
+        self, weight_fn: Callable | None = float
     ) -> rx.AllPairsPathLengthMapping:
         """Compute the shortest distances between all pairs of nodes in the graph using Dijkstra's algorithm,
         which is efficient for graphs with non-negative edge weights.
@@ -795,7 +791,7 @@ class SurfaceGraph:
         return self._distance_LUT
 
     def bellman_ford_shortest_distance_global(
-        self, weight_fn: Optional[Callable] = float
+        self, weight_fn: Callable | None = float
     ) -> rx.AllPairsPathLengthMapping:
         """
         Compute the shortest distances between all pairs of nodes in the graph using Bellman-Ford algorithm,
@@ -860,9 +856,9 @@ class SurfaceGraph:
 
     def build_distance_matrix(
         self,
-        distance_LUT: Optional[
-            Union[Dict[int, Dict[int, float]], rx.AllPairsPathLengthMapping]
-        ] = None,
+        distance_LUT: dict[int, dict[int, float]]
+        | rx.AllPairsPathLengthMapping
+        | None = None,
         silent: bool = False,
     ) -> np.ndarray:
         """
@@ -909,8 +905,8 @@ class SurfaceGraph:
         return self._distance_matrix
 
     def build_distance_LUT_from_matrix(
-        self, distance_matrix: Optional[np.ndarray] = None, silent: bool = False
-    ) -> Dict[int, Dict[int, float]]:
+        self, distance_matrix: np.ndarray | None = None, silent: bool = False
+    ) -> dict[int, dict[int, float]]:
         """Build a distance LUT from a given distance matrix, which is a symmetric 2D array where the entry at row i and column j represents
         the shortest distance between node i and node j in the graph.
 
@@ -942,7 +938,7 @@ class SurfaceGraph:
         if distance_matrix is None and isinstance(self._distance_matrix, np.ndarray):
             distance_matrix = self._distance_matrix
 
-        distance_LUT: Dict[int, Dict[int, float]] = {}
+        distance_LUT: dict[int, dict[int, float]] = {}
         with tqdm(
             total=distance_matrix.shape[0],  # type: ignore
             desc="Building distance LUT from matrix",
@@ -958,7 +954,7 @@ class SurfaceGraph:
         self._distance_LUT = distance_LUT
         return self._distance_LUT
 
-    def path_to_distance(self, path: Union[List[int], Tuple[int, ...]]) -> float:
+    def path_to_distance(self, path: list[int] | tuple[int, ...]) -> float:
         """
         Convert a given path, which is a list or tuple of node indices representing a sequence of nodes in the graph,
         to its corresponding distance by summing the lengths of the edges along the path using the edge length LUT.
@@ -982,7 +978,7 @@ class SurfaceGraph:
         distance = 0.0
         for i in range(len(path) - 1):
             edge = (path[i], path[i + 1])
-            if edge in self._edge_length_LUT.keys():
+            if edge in self._edge_length_LUT:
                 distance += self._edge_length_LUT[edge]
             elif (
                 edge[1],
@@ -995,7 +991,7 @@ class SurfaceGraph:
 
     def path_LUT_to_distance_LUT(
         self,
-    ) -> Union[Dict[int, Dict[int, float]], rx.AllPairsPathLengthMapping]:
+    ) -> dict[int, dict[int, float]] | rx.AllPairsPathLengthMapping:
         """
         Convert the path LUT, which is a nested dictionary mapping source node indices to target node indices to lists of node indices
         representing the shortest paths between those nodes, to a distance LUT, which is a nested dictionary mapping
@@ -1014,7 +1010,7 @@ class SurfaceGraph:
                 "Path LUT must be computed before converting to distance LUT."
             )
 
-        distance_LUT: Dict[int, Dict[int, float]] = {}
+        distance_LUT: dict[int, dict[int, float]] = {}
         for source, target_paths in self._path_LUT.items():
             distance_LUT[source] = {}
             for target, path in target_paths.items():
@@ -1045,7 +1041,7 @@ class SurfaceGraph:
         # check that all edges in the graph are present in the edge_length_LUT and vice versa
         # create frozensets of the edge keys in the LUT and the graph edges for efficient comparison
         # frozensets are used to ensure that the order of edges does not affect the comparison
-        frozen_edge_keys = frozenset(self._edge_length_LUT.keys())
+        frozen_edge_keys = frozenset(self._edge_length_LUT)
         frozen_graph_edges = frozenset(self._graph.edge_list())
 
         # check for consistency
@@ -1059,7 +1055,7 @@ class SurfaceGraph:
         return True
 
     # %% I/O
-    def save(self, file_path: Optional[str] = None, compress: bool = False) -> None:
+    def save(self, file_path: str | None = None, compress: bool = False) -> None:
         """Save the surface graph to a .npz file, which is a compressed archive format that can store multiple arrays and objects in a single file.
 
         Args:
@@ -1088,7 +1084,7 @@ class SurfaceGraph:
             file_path += ".npz"
 
         # pack npz
-        to_npz: Dict[str, Any] = {
+        to_npz: dict[str, Any] = {
             "vertices": self._vertices.to_dict(),
             "edges": self._edges.to_dict(),
             "edge_length_LUT": self._edge_length_LUT,
@@ -1103,7 +1099,7 @@ class SurfaceGraph:
         else:
             np.savez(os.path.abspath(file_path), **to_npz)
 
-    def load(self, file_path: Optional[str] = None) -> None:
+    def load(self, file_path: str | None = None) -> None:
         """Load surface graph from a .npz file, which is a compressed archive format that can store multiple arrays and objects in a single file.
 
         Args:
@@ -1177,13 +1173,13 @@ class SurfaceGraph:
         )
 
     @property
-    def edges(self) -> Union[SurfaceWireframe, UniqueSurfaceWireframe]:
+    def edges(self) -> SurfaceWireframe | UniqueSurfaceWireframe:
         return self._edges
 
     @edges.setter
     def edges(
         self,
-        value: Union[SurfaceWireframe, UniqueSurfaceWireframe, o3d.geometry.LineSet],
+        value: SurfaceWireframe | UniqueSurfaceWireframe | o3d.geometry.LineSet,
     ) -> None:
         if isinstance(value, SurfaceWireframe):
             value = UniqueSurfaceWireframe.from_wireframe(value)
@@ -1236,11 +1232,11 @@ class SurfaceGraph:
         )
 
     @property
-    def edge_length_LUT(self) -> Optional[Dict[Tuple[int, int], float]]:
+    def edge_length_LUT(self) -> dict[tuple[int, int], float] | None:
         return self._edge_length_LUT
 
     @edge_length_LUT.setter
-    def edge_length_LUT(self, value: Optional[Dict[Tuple[int, int], float]]) -> None:
+    def edge_length_LUT(self, value: dict[tuple[int, int], float] | None) -> None:
         raise ValueError(
             "Edge length LUT is a read-only property and cannot be set directly. It is automatically computed from the edges and vertices."
         )
@@ -1248,13 +1244,13 @@ class SurfaceGraph:
     @property
     def path_LUT(
         self,
-    ) -> Optional[Union[Dict[int, Dict[int, List[int]]], rx.AllPairsPathMapping]]:
+    ) -> dict[int, dict[int, list[int]]] | rx.AllPairsPathMapping | None:
         return self._path_LUT
 
     @path_LUT.setter
     def path_LUT(
         self,
-        value: Optional[Union[Dict[int, Dict[int, List[int]]], rx.AllPairsPathMapping]],
+        value: dict[int, dict[int, list[int]]] | rx.AllPairsPathMapping | None,
     ) -> None:
         raise ValueError(
             "Path LUT is a read-only property and cannot be set directly. It is automatically computed from the graph when computing shortest paths."
@@ -1263,26 +1259,24 @@ class SurfaceGraph:
     @property
     def distance_LUT(
         self,
-    ) -> Optional[Union[Dict[int, Dict[int, float]], rx.AllPairsPathLengthMapping]]:
+    ) -> dict[int, dict[int, float]] | rx.AllPairsPathLengthMapping | None:
         return self._distance_LUT
 
     @distance_LUT.setter
     def distance_LUT(
         self,
-        value: Optional[
-            Union[Dict[int, Dict[int, float]], rx.AllPairsPathLengthMapping]
-        ],
+        value: dict[int, dict[int, float]] | rx.AllPairsPathLengthMapping | None,
     ) -> None:
         raise ValueError(
             "Distance LUT is a read-only property and cannot be set directly. It is automatically computed from the graph when computing shortest path lengths."
         )
 
     @property
-    def distance_matrix(self) -> Optional[np.ndarray]:
+    def distance_matrix(self) -> np.ndarray | None:
         return self._distance_matrix
 
     @distance_matrix.setter
-    def distance_matrix(self, value: Optional[np.ndarray]) -> None:
+    def distance_matrix(self, value: np.ndarray | None) -> None:
         raise ValueError(
             "Distance matrix is a read-only property and cannot be set directly. It is automatically computed from the distance LUT when building the distance matrix."
         )

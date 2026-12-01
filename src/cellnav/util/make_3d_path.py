@@ -1,32 +1,31 @@
 ## dependencies
+
 import matplotlib
+import matplotlib.colors
 import numpy as np
 import open3d as o3d
-import matplotlib.colors
-
-from typing import List, Union
 
 ## custom dependencies
 from cellnav.core.containers.path_3d_light import Path3dLight
 from cellnav.core.containers.path_3d_rendered import Path3dRendered
-from cellnav.core.helpers.geo_shape_helper import GeoShapeHelper
 from cellnav.core.helpers.estimate_magnitude_from_data import (
     estimate_magnitude_from_data,
 )
+from cellnav.core.helpers.geo_shape_helper import GeoShapeHelper
 
 __all__ = ["make_3d_path"]
 
 
 # %% Visualization functions
 def make_3d_path(
-    path: Union[np.ndarray, List[np.ndarray]],
-    color: Union[np.ndarray, List[np.ndarray]],
-    cmap: Union[str, matplotlib.colors.Colormap] = "viridis",
+    path: np.ndarray | list[np.ndarray],
+    color: np.ndarray | list[np.ndarray],
+    cmap: str | matplotlib.colors.Colormap = "viridis",
     size: float = 3.0,
-    magnitude: Union[str, float] = "auto",
+    magnitude: str | float = "auto",
     draw_faces: bool = False,
     auto_scale_color: bool = True,
-) -> Union[Path3dLight, Path3dRendered]:
+) -> Path3dLight | Path3dRendered:
     """
     Build a Path3D object for visualization based on the given 3D path and color information.
     The path is visualized as a lineset connecting (point)-meshes, with optional coloring and scaling.

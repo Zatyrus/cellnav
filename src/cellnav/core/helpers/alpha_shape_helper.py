@@ -192,7 +192,7 @@ class AlphaShapeHelper:
                 )
                 if AlphaShapeHelper.check_watertight(mesh):
                     print("New mesh is watertight.")
-                    print("Returning new mesh with alpha = {:.2e}.".format(alpha))
+                    print(f"Returning new mesh with alpha = {alpha:.2e}.")
 
                     pbar.colour = "green"
                     pbar.update(max_iter - i)
@@ -207,7 +207,7 @@ class AlphaShapeHelper:
                 )
                 if AlphaShapeHelper.check_watertight(mesh):
                     print("Repaired mesh is watertight.")
-                    print("Returning repaired mesh with alpha = {:.2e}.".format(alpha))
+                    print(f"Returning repaired mesh with alpha = {alpha:.2e}.")
 
                     pbar.colour = "green"
                     pbar.update(max_iter - i)
@@ -219,7 +219,7 @@ class AlphaShapeHelper:
                     pbar.update(1)
 
         raise ValueError(
-            "Failed to find a watertight mesh after {} iterations.".format(max_iter)
+            f"Failed to find a watertight mesh after {max_iter} iterations."
         )
 
     @staticmethod

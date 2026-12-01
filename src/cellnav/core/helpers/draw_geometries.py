@@ -1,15 +1,15 @@
 ## Dependencies
+
 import numpy as np
 import open3d as o3d
-from typing import List, Union
 
 
 # %% Wrapper function for open3d visualization with optional scalebar
 def draw_geometries(
-    geometries: List[
-        Union[o3d.geometry.TriangleMesh, o3d.geometry.PointCloud, o3d.geometry.LineSet]
+    geometries: list[
+        o3d.geometry.TriangleMesh | o3d.geometry.PointCloud | o3d.geometry.LineSet
     ],
-    scalebar: Union[float, int, bool] = False,
+    scalebar: float | bool = False,
     window_name: str = "Interactive Visualization - Editable Mode Disabled",
 ) -> None:
     """

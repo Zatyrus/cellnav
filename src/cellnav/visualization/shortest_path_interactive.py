@@ -1,18 +1,16 @@
 ## dependencies
-import numpy as np
-import open3d as o3d
 from copy import copy
 
-from typing import Union
-
+import numpy as np
+import open3d as o3d
 
 ## custom dependencies
 from cellnav.core.framework.surface_graph import SurfaceGraph
-from cellnav.core.helpers.geo_shape_helper import GeoShapeHelper
+from cellnav.core.helpers.draw_geometries import draw_geometries
 from cellnav.core.helpers.estimate_magnitude_from_data import (
     estimate_magnitude_from_data,
 )
-from cellnav.core.helpers.draw_geometries import draw_geometries
+from cellnav.core.helpers.geo_shape_helper import GeoShapeHelper
 
 __all__ = ["shortest_path_interactive"]
 
@@ -22,8 +20,8 @@ def shortest_path_interactive(
     graph: SurfaceGraph,
     source: int,
     target: int,
-    scalebar: Union[float, int, bool] = False,
-    size: Union[float, int] = 1.0,
+    scalebar: float | bool = False,
+    size: float = 1.0,
 ) -> None:
     """Spin up an interactive visualization of the shortest path between source and target nodes in the given surface graph.
 

@@ -1,10 +1,10 @@
 ## dependencies
+
 import matplotlib
-import numpy as np
-from typing import Union
 import matplotlib.figure
 import matplotlib.pyplot as plt
-from PltStyler import PltStyler
+import numpy as np
+from py_plt_styler import py_plt_styler
 from rustworkx.visualization import mpl_draw
 
 ## custom dependencies
@@ -16,7 +16,7 @@ __all__ = ["shortest_path_mpl"]
 # %% Visualization functions
 def shortest_path_mpl(
     graph: SurfaceGraph, start_node: int, end_node: int, return_figure: bool = True
-) -> Union[matplotlib.figure.Figure, None]:
+) -> matplotlib.figure.Figure | None:
     """Visualize the shortest path between two nodes in a surface graph using Matplotlib.
     This is based on the `mpl_draw` function from Rustworkx, which is a wrapper around Matplotlib for visualizing graphs.
 
@@ -34,7 +34,7 @@ def shortest_path_mpl(
         return None
 
     # stylesheet for plotting
-    PltStyler().set_stylesheet("bright").set_font(size=12).apply()
+    py_plt_styler().set_stylesheet("bright").set_font(size=12).apply()
 
     # create color array for visualization
     colors_nodes = np.full(graph.graph.num_nodes(), fill_value=0)

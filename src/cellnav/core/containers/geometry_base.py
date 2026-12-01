@@ -1,10 +1,11 @@
 ## dependencies
+from abc import ABC, abstractmethod
+from copy import deepcopy
+from typing import Any, Self, Union
+
+import matplotlib.colors
 import numpy as np
 import open3d as o3d
-import matplotlib.colors
-from copy import deepcopy
-from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Tuple, Union, Optional
 
 ## custom dependencies
 from cellnav.core.helpers.draw_geometries import draw_geometries
@@ -18,16 +19,16 @@ __all__ = ["GeometryBase"]
 
 ## main class implementation - Cell membrane extraction tool
 class GeometryBase(ABC):
-    _geometry: Union[
-        o3d.geometry.PointCloud, o3d.geometry.TriangleMesh, o3d.geometry.LineSet
-    ]
-    _config: Dict[str, bool]
+    _geometry: (
+        o3d.geometry.PointCloud | o3d.geometry.TriangleMesh | o3d.geometry.LineSet
+    )
+    _config: dict[str, bool]
 
     def __init__(
         self,
-        geometry: Union[
-            o3d.geometry.PointCloud, o3d.geometry.TriangleMesh, o3d.geometry.LineSet
-        ],
+        geometry: o3d.geometry.PointCloud
+        | o3d.geometry.TriangleMesh
+        | o3d.geometry.LineSet,
         **kwargs,
     ) -> None:
         """
@@ -48,7 +49,7 @@ class GeometryBase(ABC):
         self.config = {"verbose": True, "DEBUG": False}
 
         # update from kwargs if provided
-        for key in self.config.keys():
+        for key in self.config:
             if key in kwargs:
                 self.config[key] = kwargs[key]
 
@@ -71,7 +72,7 @@ class GeometryBase(ABC):
     # %% Classmethods
     @classmethod
     @abstractmethod
-    def from_ply(cls, file_path: Optional[str] = None, **kwargs) -> "GeometryBase":
+    def from_ply(cls, file_path: str | None = None, **kwargs) -> "GeometryBase":
         """
         Load geometry from a PLY file.
         If no file path is provided and on a Windows machine, a file dialog will be opened to select a PLY file.
@@ -82,15 +83,14 @@ class GeometryBase(ABC):
         Returns:
             GeometryBase: The loaded geometry object.
         """
-        pass
 
     @classmethod
     @abstractmethod
     def from_o3d(
         cls,
-        geometry: Union[
-            o3d.geometry.PointCloud, o3d.geometry.TriangleMesh, o3d.geometry.LineSet
-        ],
+        geometry: o3d.geometry.PointCloud
+        | o3d.geometry.TriangleMesh
+        | o3d.geometry.LineSet,
         **kwargs,
     ) -> "GeometryBase":
         """
@@ -103,12 +103,11 @@ class GeometryBase(ABC):
         Returns:
             GeometryBase: The created geometry object.
         """
-        pass
 
     @classmethod
     @abstractmethod
     def from_dict(
-        cls, geometry_dict: Dict[str, Optional[Any]], **kwargs
+        cls, geometry_dict: dict[str, Any | None], **kwargs
     ) -> "GeometryBase":
         """
         Create a GeometryBase object from a dictionary representation.
@@ -120,7 +119,6 @@ class GeometryBase(ABC):
         Returns:
             GeometryBase: The created geometry object.
         """
-        pass
 
     # %% Utility functions
     def get_center_of_mass(self) -> np.ndarray:
@@ -202,7 +200,7 @@ class GeometryBase(ABC):
     def scale(
         self,
         scale_factor: float,
-        center: Union[np.ndarray, bool] = True,
+        center: np.ndarray | bool = True,
         inplace: bool = True,
     ) -> "GeometryBase":
         """Scale the geometry by a given scale factor, optionally around a specified center point.
@@ -244,7 +242,7 @@ class GeometryBase(ABC):
             return GeometryBase.from_o3d(new_geometry)
 
     # %% 3D Visualization functions
-    def visualize(self, scalebar: Union[float, int, bool] = False) -> None:
+    def visualize(self, scalebar: float | bool = False) -> None:
         """
         Visualize the geometry object saved to self._geometry using Open3D's visualization tools.
         This will open a window where the geometry can be viewed.
@@ -252,7 +250,7 @@ class GeometryBase(ABC):
         """
         draw_geometries([self._geometry], scalebar=scalebar)
 
-    def visualize_only(self, *args, scalebar: Union[float, int, bool] = False) -> None:
+    def visualize_only(self, *args, scalebar: float | bool = False) -> None:
         """
         Visualizes only the provided geometries, without including the geometry of the current object.
         This can be useful for visualizing related geometries (e.g. a path on top of a mesh) without showing the base geometry.
@@ -261,8 +259,8 @@ class GeometryBase(ABC):
 
     def visualize_with(
         self,
-        *args: Union["GeometryBase", List["GeometryBase"], Tuple["GeometryBase", ...]],
-        scalebar: Union[float, int, bool] = False,
+        *args: Union["GeometryBase", list["GeometryBase"], tuple["GeometryBase", ...]],
+        scalebar: float | bool = False,
     ) -> None:
         """
         Visualizes the current geometry together with additional geometries provided as arguments.
@@ -301,7 +299,7 @@ class GeometryBase(ABC):
 
     # %% Visualization helper functions
     def paint_uniform_color(
-        self, color: Union[Tuple[float, float, float], List[float], np.ndarray]
+        self, color: tuple[float, float, float] | list[float] | np.ndarray
     ) -> None:
         """Paint the geometry with a uniform color.
 
@@ -316,7 +314,7 @@ class GeometryBase(ABC):
     def paint(
         self,
         color_array: np.ndarray,
-        cmap: Union[str, matplotlib.colors.Colormap] = "viridis",
+        cmap: str | matplotlib.colors.Colormap = "viridis",
     ) -> None:
         """Paint the geometry with a color map.
 
@@ -352,33 +350,30 @@ class GeometryBase(ABC):
 
     # %% IO
     @abstractmethod
-    def save(self, file_path: Optional[str] = None) -> None:
+    def save(self, file_path: str | None = None) -> None:
         """Save the object stored in self._geometry to a PLY file.
         If no file path is provided and on a Windows machine, a file dialog will be opened to select a save location.
 
         Args:
             file_path (Optional[str], optional): The path to the file where the object will be saved. Defaults to None.
         """
-        pass
 
     @abstractmethod
-    def load(self, file_path: Optional[str] = None) -> None:
+    def load(self, file_path: str | None = None) -> None:
         """Load a geometry object from a PLY file and place it in self._geometry.
         If no file path is provided and on a Windows machine, a file dialog will be opened to select a PLY file.
 
         Args:
             file_path (Optional[str], optional): The path to the file from which the object will be loaded. Defaults to None.
         """
-        pass
 
     @abstractmethod
-    def to_dict(self) -> Dict[str, Optional[Any]]:
+    def to_dict(self) -> dict[str, Any | None]:
         """Convert the geometry object to a dictionary representation that can be easily serialized to JSON or other formats.
 
         Returns:
             Dict[str, Any]: A dictionary representation of the geometry object, including its type and properties.
         """
-        pass
 
     # %% Dunder methods
     @abstractmethod
@@ -388,7 +383,6 @@ class GeometryBase(ABC):
         Returns:
             str: A string representation of the geometry object.
         """
-        pass
 
     @abstractmethod
     def __len__(self) -> int:
@@ -397,7 +391,6 @@ class GeometryBase(ABC):
         Returns:
             int: The number of points or vertices in the geometry object.
         """
-        pass
 
     @abstractmethod
     def __add__(self, other: "GeometryBase") -> "GeometryBase":
@@ -414,7 +407,6 @@ class GeometryBase(ABC):
         Returns:
             GeometryBase: A new geometry object representing the sum of the two geometries.
         """
-        pass
 
     @abstractmethod
     def __sub__(self, other: "GeometryBase") -> "GeometryBase":
@@ -431,10 +423,9 @@ class GeometryBase(ABC):
         Returns:
             GeometryBase: A new geometry object representing the difference between the two geometries.
         """
-        pass
 
     @abstractmethod
-    def __iadd__(self, other: "GeometryBase") -> "GeometryBase":
+    def __iadd__(self, other: "GeometryBase") -> "Self":
         """
         Define the in-place addition operator for GeometryBase objects.
         This will allow us to add another geometry to this geometry in place by modifying the underlying Open3D geometry of this object.
@@ -448,10 +439,9 @@ class GeometryBase(ABC):
         Returns:
             GeometryBase: The modified geometry object after adding the other geometry.
         """
-        pass
 
     @abstractmethod
-    def __isub__(self, other: "GeometryBase") -> "GeometryBase":
+    def __isub__(self, other: "GeometryBase") -> "Self":
         """
         Define the in-place subtraction operator for GeometryBase objects.
         This will allow us to subtract another geometry from this geometry in place by modifying the underlying Open3D geometry of this object.
@@ -465,9 +455,8 @@ class GeometryBase(ABC):
         Returns:
             GeometryBase: The modified geometry object after subtracting the other geometry.
         """
-        pass
 
-    def __mul__(self, scaler: Union[float, int]) -> "GeometryBase":
+    def __mul__(self, scaler: float) -> "GeometryBase":
         """
         Define the multiplication operator for GeometryBase objects.
         This can be used to apply a transformation (e.g. scaling) to the geometry by multiplying it with a scalar or another geometry.
@@ -484,9 +473,9 @@ class GeometryBase(ABC):
             )
             return self.__class__.from_o3d(scaled_geometry)
         else:
-            raise ValueError("Can only multiply by a scalar (int or float).")
+            raise TypeError("Can only multiply by a scalar (int or float).")
 
-    def __imul__(self, scaler: Union[float, int]) -> "GeometryBase":
+    def __imul__(self, scaler: float) -> "Self":
         """
         Define the in-place multiplication operator for GeometryBase objects.
         This can be used to apply a transformation (e.g. scaling) to the geometry in place by multiplying it with a scalar or another geometry.
@@ -501,7 +490,7 @@ class GeometryBase(ABC):
             self._geometry.scale(scaler, center=self.get_center_of_mass())
             return self
         else:
-            raise ValueError("Can only multiply by a scalar (int or float).")
+            raise TypeError("Can only multiply by a scalar (int or float).")
 
     def __eq__(self, other: "object") -> bool:
         """
@@ -545,7 +534,7 @@ class GeometryBase(ABC):
     # %% Properties
     @property
     @abstractmethod
-    def colors(self) -> Union[np.ndarray, o3d.utility.Vector3dVector]:
+    def colors(self) -> np.ndarray | o3d.utility.Vector3dVector:
         """
         Color property of the geometry.
         This can be either a numpy array or an Open3D Vector3dVector,
@@ -555,23 +544,19 @@ class GeometryBase(ABC):
         Returns:
             Union[np.ndarray, o3d.utility.Vector3dVector]: The color array of the geometry.
         """
-        pass
 
     @colors.setter
     @abstractmethod
-    def colors(
-        self, color_array: Union[np.ndarray, o3d.utility.Vector3dVector]
-    ) -> None:
+    def colors(self, color_array: np.ndarray | o3d.utility.Vector3dVector) -> None:
         """
         Set the color property of the geometry.
 
         Args:
             color_array (Union[np.ndarray, o3d.utility.Vector3dVector]): The color array to set.
         """
-        pass
 
     @property
-    def config(self) -> Dict[str, bool]:
+    def config(self) -> dict[str, bool]:
         """
         Configuration dictionary for the geometry object.
         This can be used to store various configuration options that affect the behavior of the object, such as verbosity, debug mode, or other flags that can be checked in different methods to modify their behavior.
@@ -582,24 +567,25 @@ class GeometryBase(ABC):
         return self._config
 
     @config.setter
-    def config(self, config_dict: Dict[str, bool]) -> None:
+    def config(self, config_dict: dict[str, bool]) -> None:
         """
         Set the configuration dictionary for the geometry object.
 
         Args:
             config_dict (Dict[str, bool]): The configuration dictionary to set.
+
+        Raises:
+            TypeError: If the provided config_dict is not a dictionary.
         """
         if not isinstance(config_dict, dict):
-            raise ValueError("Config must be a dictionary.")
+            raise TypeError("Config must be a dictionary.")
 
         self._config = config_dict
 
     @property
     def geometry(
         self,
-    ) -> Union[
-        o3d.geometry.PointCloud, o3d.geometry.TriangleMesh, o3d.geometry.LineSet
-    ]:
+    ) -> o3d.geometry.PointCloud | o3d.geometry.TriangleMesh | o3d.geometry.LineSet:
         """
         The underlying Open3D geometry object that this class wraps around.
         This can be a PointCloud, TriangleMesh, or LineSet depending on the specific subclass.
@@ -613,21 +599,24 @@ class GeometryBase(ABC):
     @geometry.setter
     def geometry(
         self,
-        geometry: Union[
-            o3d.geometry.PointCloud, o3d.geometry.TriangleMesh, o3d.geometry.LineSet
-        ],
+        geometry: o3d.geometry.PointCloud
+        | o3d.geometry.TriangleMesh
+        | o3d.geometry.LineSet,
     ) -> None:
         """
         Set the underlying Open3D geometry object.
 
         Args:
             geometry (Union[o3d.geometry.PointCloud, o3d.geometry.TriangleMesh, o3d.geometry.LineSet]): The Open3D geometry object to set.
+
+        Raises:
+            TypeError: If the provided geometry is not an instance of PointCloud, TriangleMesh, or LineSet.
         """
         if not isinstance(
             geometry,
             (o3d.geometry.PointCloud, o3d.geometry.TriangleMesh, o3d.geometry.LineSet),
         ):
-            raise ValueError(
+            raise TypeError(
                 "Geometry must be an instance of open3d.geometry.PointCloud, open3d.geometry.TriangleMesh, or open3d.geometry.LineSet."
             )
 

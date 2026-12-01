@@ -1,6 +1,6 @@
 ## dependencies
+
 import numpy as np
-from typing import Tuple, Union, List
 
 ## custom dependencies
 from cellnav.core.framework.point_cloud import PointCloud
@@ -11,8 +11,8 @@ __all__ = ["distance_from_line"]
 ## get distance from central axis
 def distance_from_line(
     point_cloud: PointCloud,
-    axis_point: Union[Tuple[float, float, float], np.ndarray, List[float]] = (0, 0, 0),
-    axis_direction: Union[Tuple[float, float, float], np.ndarray, List[float]] = (
+    axis_point: tuple[float, float, float] | np.ndarray | list[float] = (0, 0, 0),
+    axis_direction: tuple[float, float, float] | np.ndarray | list[float] = (
         0,
         0,
         1,

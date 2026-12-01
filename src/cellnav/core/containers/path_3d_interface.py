@@ -1,7 +1,7 @@
-import open3d as o3d
-from typing import List, Union
-from dataclasses import dataclass
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
+
+import open3d as o3d
 
 __all__ = ["Path3dInterface"]
 
@@ -21,15 +21,14 @@ class Path3dInterface(ABC):
     edges: o3d.geometry.LineSet
 
     # additional attributes for visualization
-    start: Union[o3d.geometry.TriangleMesh, o3d.geometry.PointCloud]
-    stop: Union[o3d.geometry.TriangleMesh, o3d.geometry.PointCloud]
-    intermediary: Union[List[o3d.geometry.TriangleMesh], o3d.geometry.PointCloud]
+    start: o3d.geometry.TriangleMesh | o3d.geometry.PointCloud
+    stop: o3d.geometry.TriangleMesh | o3d.geometry.PointCloud
+    intermediary: list[o3d.geometry.TriangleMesh] | o3d.geometry.PointCloud
 
     @abstractmethod
-    def to_list(self) -> List[o3d.geometry.Geometry]:
+    def to_list(self) -> list[o3d.geometry.Geometry]:
         """Forward the geometry attributes of the Path3D object as a list of Open3D geometries for visualization purposes.
 
         Returns:
             List[o3d.geometry.Geometry]: A list of Open3D geometries that represent the path, including the edges and the start, end, and intermediate points.
         """
-        pass

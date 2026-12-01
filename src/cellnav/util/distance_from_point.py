@@ -1,6 +1,6 @@
 ## dependencies
+
 import numpy as np
-from typing import Tuple, Union, List
 
 ## custom dependencies
 from cellnav.core.framework.point_cloud import PointCloud
@@ -10,7 +10,7 @@ __all__ = ["distance_from_point"]
 
 def distance_from_point(
     point_cloud: PointCloud,
-    point: Union[Tuple[float, float, float], np.ndarray, List[float]],
+    point: tuple[float, float, float] | np.ndarray | list[float],
 ) -> np.ndarray:
     """Calculate the distance from a given point to each point in a point cloud.
 

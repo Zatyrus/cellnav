@@ -1,6 +1,5 @@
 import open3d as o3d
 from overrides import override
-from typing import List
 
 # custom imports
 from cellnav.core.containers.path_3d_interface import Path3dInterface
@@ -28,7 +27,7 @@ class Path3dLight(Path3dInterface):
     intermediary: o3d.geometry.PointCloud
 
     @override
-    def to_list(self) -> List[o3d.geometry.Geometry]:
+    def to_list(self) -> list[o3d.geometry.Geometry]:
         """Forward the geometry attributes of the Path3D object as a list of Open3D geometries for visualization purposes.
 
         Returns:

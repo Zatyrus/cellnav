@@ -1,6 +1,6 @@
 ## forward imports for visualization module
-from cellnav.visualization.draw_3d_path import draw_3d_path as draw_3d_path
 from cellnav.visualization.draw_3d_dataset import draw_3d_dataset as draw_3d_dataset
+from cellnav.visualization.draw_3d_path import draw_3d_path as draw_3d_path
 from cellnav.visualization.shortest_path_interactive import (
     shortest_path_interactive as shortest_path_interactive,
 )
@@ -12,8 +12,8 @@ from cellnav.visualization.time_complexity_overview import (
 )
 
 __all__ = [
-    "draw_3d_path",
     "draw_3d_dataset",
+    "draw_3d_path",
     "shortest_path_interactive",
     "shortest_path_mpl",
     "time_complexity_overview",

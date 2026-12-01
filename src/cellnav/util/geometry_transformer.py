@@ -1,8 +1,9 @@
 ## dependencies
+
+from itertools import pairwise
+
 import numpy as np
 import open3d as o3d
-
-from typing import Dict, List, Tuple
 
 # tqdm for progress bars - automatically selects the right version for notebooks vs. terminal
 from IPython.core.getipython import get_ipython
@@ -19,10 +20,9 @@ except ImportError:
 ## custom dependencies
 from cellnav.core.framework.point_cloud import PointCloud
 from cellnav.core.framework.surface_mesh import SurfaceMesh
-from cellnav.core.helpers.alpha_shape_helper import AlphaShapeHelper
 from cellnav.core.framework.surface_wireframe import SurfaceWireframe
 from cellnav.core.framework.unique_surface_wireframe import UniqueSurfaceWireframe
-
+from cellnav.core.helpers.alpha_shape_helper import AlphaShapeHelper
 
 __all__ = ["GeometryTransformer"]
 
@@ -96,7 +96,7 @@ class GeometryTransformer:
 
     @staticmethod
     def ball_pivoting_mesh_from(
-        point_cloud: PointCloud, radii: List[float]
+        point_cloud: PointCloud, radii: list[float]
     ) -> SurfaceMesh:
         """
         Construct a mesh from a given point cloud using the Ball Pivoting algorithm.
@@ -162,7 +162,7 @@ class GeometryTransformer:
         """
         # get radiusNN indices
         ind, _, split = point_cloud.radiusNN_search(radius)
-        ind = [ind[start_i:end_i] for start_i, end_i in zip(split, split[1:])]
+        ind = [ind[start_i:end_i] for start_i, end_i in pairwise(split)]
 
         # assemble lines from the knn indices
         lines_out = []
@@ -272,7 +272,7 @@ class GeometryTransformer:
     @staticmethod
     def edge_length_LUT_from(
         wireframe: UniqueSurfaceWireframe,
-    ) -> Dict[Tuple[int, int], float]:
+    ) -> dict[tuple[int, int], float]:
         """
         Create a lookup table (LUT) for edge lengths from a given unique wireframe.
         The LUT is a dictionary where the keys are tuples of vertex indices representing an edge,
@@ -287,7 +287,7 @@ class GeometryTransformer:
         Returns:
             Dict[Tuple[int, int], float]: The created edge length lookup table.
         """
-        edge_length_LUT: Dict[Tuple[int, int], float] = {}
+        edge_length_LUT: dict[tuple[int, int], float] = {}
         for edge in wireframe.lines:
             point1 = wireframe.points[edge[0]]
             point2 = wireframe.points[edge[1]]
