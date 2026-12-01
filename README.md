@@ -75,7 +75,7 @@ uv run --locked python -c "from cellnav import GeometryTransformer, PointCloud, 
 
 ## Quick start
 
-This complete example generates a sphere, constructs its convex hull, converts
+This complete [example](examples/readme_example.py) generates a sphere, constructs its convex hull, converts
 the mesh edges into a graph, and finds a path between vertices near opposite
 sides. It does not open a window or require an input file.
 
