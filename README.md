@@ -76,11 +76,7 @@ from cellnav.generators import generate_sphere, add_gaussian_noise
 from cellnav import GeometryTransformer
 
 # Generate a sphere point cloud
-sphere = generate_sphere(
-   center = (0,0,0),
-   radius=1.0, 
-   num_points=1000
-   )
+sphere = generate_sphere(center=(0, 0, 0), radius=1.0, num_points=1000)
 
 # Add Gaussian noise to the point cloud
 sphere = add_gaussian_noise(sphere, sigma=0.1)
@@ -89,11 +85,11 @@ sphere = add_gaussian_noise(sphere, sigma=0.1)
 sphere.visualize()
 
 # Create a surface from the point cloud
-sphere_mesh = GeometryTransformer().concave_hull_from(sphere, alpha = 0.8)
+sphere_mesh = GeometryTransformer().concave_hull_from(sphere, alpha=0.8)
 
 # color the point cloud and surface for better visualization
-sphere.paint_uniform_color([0, 1, 0]) # green
-sphere_mesh.paint_uniform_color([1, 0, 0]) # red
+sphere.paint_uniform_color([0, 1, 0])  # green
+sphere_mesh.paint_uniform_color([1, 0, 0])  # red
 
 # Visualize the surface together with the original point cloud
 # Tip: Press the "W" key in the visualizer to show the edges of the surface mesh

@@ -1,24 +1,38 @@
-[tool.poetry]
+[project]
 name = "cellnav"
-version = "0.0.9"
+version = "0.0.10"
 description = "A framework implementation to of 3D methods for data representation, surface reconstruction and geodesic distance measures built on top of the Open3D and rustworkx libraries. The framework is designed to be easily extendable and to provide a unified interface for different methods. It is intended to be used for research and development in the field of 3D data processing and analysis."
-authors = ["Bela Vogler <bela.vogler@uni-jena.de>"]
-license = "Apache-2.0"
 readme = "README.md"
+authors = [
+    { name = "Bela Vogler", email = "bela.vogler@uni-jena.de" }
+]
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "open3d>=0.20.0",
+    "overrides>=7.7.0",
+    "py-file-dialog>=0.0.8",
+    "py-plt-styler>=0.0.15",
+    "pymeshfix>=0.18.1",
+    "rustworkx>=0.18.1",
+    "tqdm>=4.70.1",
+]
 
-[tool.poetry.dependencies]
-python = "<3.15,>=3.12"
-numpy = "^2.4.6"
-matplotlib = "^3.11.0"
-tqdm = "^4.68.2"
-open3d = "^0.19.0"
-pltstyler = "^0.0.7"
-overrides = "^7.7.0"
-rustworkx = "^0.17.1"
-pymeshfix = "^0.18.1"
-pyfiledialogue = "^0.0.4"
-
+[project.scripts]
+cellnav = "cellnav:main"
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "ipywidgets>=8.1.9",
+    "ruff>=0.17.6",
+]
+notebook = [
+    "ipykernel>=7.4.0",
+    "ipywidgets>=8.1.9",
+]
