@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>cellnav</title>
+            <style>
+/* From extension vscode.github */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+.vscode-dark img[src$=\#gh-light-mode-only],
+.vscode-light img[src$=\#gh-dark-mode-only],
+.vscode-high-contrast:not(.vscode-high-contrast-light) img[src$=\#gh-light-mode-only],
+.vscode-high-contrast-light img[src$=\#gh-dark-mode-only] {
+	display: none;
+}
+
+</style>
+            
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/markdown.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/highlight.css">
+<style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', system-ui, 'Ubuntu', 'Droid Sans', sans-serif;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+        </style>
+        <style>
+.task-list-item {
+    list-style-type: none;
+}
+
+.task-list-item-checkbox {
+    margin-left: -20px;
+    vertical-align: middle;
+    pointer-events: none;
+}
+</style>
+<style>
+:root {
+  --color-note: #0969da;
+  --color-tip: #1a7f37;
+  --color-warning: #9a6700;
+  --color-severe: #bc4c00;
+  --color-caution: #d1242f;
+  --color-important: #8250df;
+}
+
+</style>
+<style>
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-note: #2f81f7;
+    --color-tip: #3fb950;
+    --color-warning: #d29922;
+    --color-severe: #db6d28;
+    --color-caution: #f85149;
+    --color-important: #a371f7;
+  }
+}
+
+</style>
+<style>
+.markdown-alert {
+  padding: 0.5rem 1rem;
+  margin-bottom: 16px;
+  color: inherit;
+  border-left: .25em solid #888;
+}
+
+.markdown-alert>:first-child {
+  margin-top: 0
+}
+
+.markdown-alert>:last-child {
+  margin-bottom: 0
+}
+
+.markdown-alert .markdown-alert-title {
+  display: flex;
+  font-weight: 500;
+  align-items: center;
+  line-height: 1
+}
+
+.markdown-alert .markdown-alert-title .octicon {
+  margin-right: 0.5rem;
+  display: inline-block;
+  overflow: visible !important;
+  vertical-align: text-bottom;
+  fill: currentColor;
+}
+
+.markdown-alert.markdown-alert-note {
+  border-left-color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-note .markdown-alert-title {
+  color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-important {
+  border-left-color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-important .markdown-alert-title {
+  color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-warning {
+  border-left-color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-warning .markdown-alert-title {
+  color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-tip {
+  border-left-color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-tip .markdown-alert-title {
+  color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-caution {
+  border-left-color: var(--color-caution);
+}
+
+.markdown-alert.markdown-alert-caution .markdown-alert-title {
+  color: var(--color-caution);
+}
+
+</style>
+        
+        </head>
+        <body class="vscode-body vscode-light">
+            <span id="markdown-mermaid" aria-hidden="true" data-config="{&quot;darkModeTheme&quot;:&quot;vscode&quot;,&quot;lightModeTheme&quot;:&quot;vscode&quot;,&quot;maxTextSize&quot;:50000,&quot;clickDrag&quot;:&quot;alt&quot;,&quot;showControls&quot;:&quot;onHoverOrFocus&quot;,&quot;resizable&quot;:true,&quot;maxHeight&quot;:&quot;&quot;}"></span>
+				<h1 id="cellnav">cellnav</h1>
+<p><strong>Reconstruct 3D surfaces from point clouds and measure distances along them.</strong></p>
+<p>CellNav is a Python toolkit for working with point clouds, surface meshes, and
+spatial graphs. Built on <a href="https://www.open3d.org/">Open3D</a> and
+<a href="https://www.rustworkx.org/">rustworkx</a>, it connects surface reconstruction with
+shortest-path analysis through a common set of geometry objects.</p>
+<p>Use it to explore cell-surface geometry, compare straight-line and surface-path
+distances, or develop workflows with synthetic 3D data. Its shortest-path
+distances are measured along graph edges: they approximate surface geodesics,
+with accuracy determined by the reconstructed geometry and graph connectivity.</p>
+<p><a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.12%E2%80%933.14-blue" alt="Python 3.12–3.14"></a>
+<a href="https://pypi.org/project/cellnav/"><img src="https://img.shields.io/pypi/v/cellnav" alt="PyPI"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="License: Apache 2.0"></a></p>
+<p><a href="#installation">Installation</a> · <a href="#quick-start">Quick start</a> ·
+<a href="#working-with-your-data">Working with your data</a> ·
+<a href="#surface-reconstruction">Surface reconstruction</a> ·
+<a href="#saving-results">Saving results</a> · <a href="#notebooks">Notebooks</a> ·
+<a href="#development">Development</a> · <a href="#license">License</a></p>
+<h2 id="what-you-can-do">What you can do</h2>
+<ul>
+<li>Load XYZ coordinates or PLY files and work with Open3D-style geometry objects.</li>
+<li>Reconstruct convex hulls, alpha shapes, and ball-pivoting meshes; inspect,
+clean, and repair the resulting surfaces.</li>
+<li>Sample points from meshes and construct graphs from mesh edges or spatial
+neighborhoods.</li>
+<li>Query shortest paths and distances, inspect connectivity, and precompute
+distances for repeated queries.</li>
+<li>Visualize surfaces and trajectories, generate synthetic point clouds, and
+save geometries and graphs for later analysis.</li>
+</ul>
+<h2 id="installation">Installation</h2>
+<p>Install the published package from PyPI:</p>
+<pre><code class="language-sh">python -m pip install cellnav
+</code></pre>
+<p>Or add it to an existing uv project:</p>
+<pre><code class="language-sh">uv add cellnav
+</code></pre>
+<p>The PyPI release can lag behind the repository. The examples below follow the
+current source; use the source installation when following this README alongside the repository notebooks. The current source requires <strong>Python 3.12–3.14</strong>. Python 3.12 is the repository's
+development target</p>
+<h3 id="install-from-source-with-uv">Install from source with uv</h3>
+<p>Install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, then run:</p>
+<pre><code class="language-sh">git <span class="hljs-built_in">clone</span> https://github.com/Zatyrus/cellnav.git
+<span class="hljs-built_in">cd</span> cellnav
+uv <span class="hljs-built_in">sync</span> --locked
+</code></pre>
+<p>This creates <code>.venv</code>, installs CellNav in editable mode, and installs the default
+development dependencies using <code>uv.lock</code>. uv uses the Python version recorded
+in <code>.python-version</code> and can download it if needed. No manual environment
+activation is required.</p>
+<p>Check that the public API imports successfully:</p>
+<pre><code class="language-sh">uv run --locked python -c <span class="hljs-string">&quot;from cellnav import GeometryTransformer, PointCloud, SurfaceGraph; print(&#x27;CellNav is ready&#x27;)&quot;</span>
+</code></pre>
+<h2 id="quick-start">Quick start</h2>
+<p>This complete example generates a sphere, constructs its convex hull, converts
+the mesh edges into a graph, and finds a path between vertices near opposite
+sides. It does not open a window or require an input file.</p>
+<p>It is saved as <code>readme_example.py</code> in the repository root:</p>
+<pre><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+<span class="hljs-keyword">from</span> cellnav <span class="hljs-keyword">import</span> GeometryTransformer, SurfaceGraph
+<span class="hljs-keyword">from</span> cellnav.generators <span class="hljs-keyword">import</span> generate_sphere
+
+np.random.seed(<span class="hljs-number">42</span>)
+cloud = generate_sphere(center=(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>), radius=<span class="hljs-number">1.0</span>, num_points=<span class="hljs-number">500</span>)
+
+tool = GeometryTransformer()
+mesh = tool.convex_hull_from(cloud)
+wireframe = tool.mesh_to_wireframe(mesh)
+graph = SurfaceGraph.from_wireframe(wireframe)
+
+<span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> graph.is_connected():
+    <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">&quot;The surface graph contains disconnected components.&quot;</span>)
+
+source = <span class="hljs-built_in">int</span>(graph.get_closest_node((-<span class="hljs-number">1.0</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>)))
+target = <span class="hljs-built_in">int</span>(graph.get_closest_node((<span class="hljs-number">1.0</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>)))
+path_nodes = <span class="hljs-built_in">list</span>(graph.get_shortest_path(source=source, target=target))
+surface_distance = graph.get_shortest_distance(source=source, target=target)
+
+vertices = graph.get_vertices()
+path_xyz = vertices[path_nodes]
+straight_distance = np.linalg.norm(vertices[source] - vertices[target])
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Graph: <span class="hljs-subst">{graph.graph.num_nodes()}</span> nodes, <span class="hljs-subst">{graph.graph.num_edges()}</span> edges&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Path: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(path_nodes)}</span> vertices&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Graph-path distance: <span class="hljs-subst">{surface_distance:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Straight-line distance: <span class="hljs-subst">{straight_distance:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<p>Run it with:</p>
+<pre><code class="language-sh">uv run --locked python examples/readme_example.py
+</code></pre>
+<p><code>path_nodes</code> contains graph vertex indices in traversal order; <code>path_xyz</code> contains
+their XYZ coordinates. <code>get_closest_node()</code> selects the nearest existing vertex,
+so the calculation is between those vertices rather than the exact query
+coordinates. The default uncached queries use Dijkstra's algorithm with
+Euclidean edge lengths as weights.</p>
+<p>The following examples continue from the variables created above unless stated
+otherwise. Save them in a notebook or script and run them after the quick-start example to avoid repeating the geometry construction.</p>
+<h3 id="view-the-surface-and-path">View the surface and path</h3>
+<p>On a computer with a graphical desktop and OpenGL support, append:</p>
+<pre><code class="language-python"><span class="hljs-keyword">from</span> cellnav.visualization <span class="hljs-keyword">import</span> shortest_path_interactive
+
+cloud.paint_uniform_color([<span class="hljs-number">0.2</span>, <span class="hljs-number">0.7</span>, <span class="hljs-number">0.2</span>])
+mesh.paint_uniform_color([<span class="hljs-number">0.8</span>, <span class="hljs-number">0.3</span>, <span class="hljs-number">0.3</span>])
+mesh.visualize_with(cloud)
+
+shortest_path_interactive(graph, source=source, target=target, scalebar=<span class="hljs-number">0.5</span>)
+</code></pre>
+<p>Close the first window to continue to the path view. <code>scalebar</code> adds a coordinate
+frame whose axis length uses the same units as your coordinates. These calls
+open native Open3D windows; they do not produce inline notebook plots. Omit them
+when running the numerical workflow on a headless machine.</p>
+<h2 id="working-with-your-data">Working with your data</h2>
+<p>CellNav expects coordinates as an <strong><code>(N, 3)</code> array</strong>, with one <code>[x, y, z]</code> row per
+point. Use finite numeric values and consistent units along all three axes.
+Distances have the coordinate units, surface areas their square, and volumes
+their cube. Convert anisotropic voxel indices to physical coordinates before
+measuring geometry.</p>
+<p>To load an existing NumPy file containing XYZ coordinates:</p>
+<pre><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> cellnav <span class="hljs-keyword">import</span> PointCloud
+
+coordinates = np.load(<span class="hljs-string">&quot;points.npy&quot;</span>)  <span class="hljs-comment"># Your array, with shape (N, 3).</span>
+input_cloud = PointCloud.from_numpy(coordinates)
+</code></pre>
+<p>For a PLY point cloud, use:</p>
+<pre><code class="language-python"><span class="hljs-keyword">from</span> cellnav <span class="hljs-keyword">import</span> PointCloud
+
+input_cloud = PointCloud.from_ply(<span class="hljs-string">&quot;points.ply&quot;</span>)
+</code></pre>
+<p>Use <code>SurfaceMesh.from_ply(&quot;surface.ply&quot;)</code> for a triangle mesh. Existing Open3D
+objects can be wrapped with the corresponding class's <code>from_o3d()</code> method, and
+the wrapped object remains accessible through <code>.geometry</code>.</p>
+<p>Provide explicit file paths in scripts and notebooks. CellNav currently enables
+its optional file-dialog fallback only on Windows.</p>
+<h3 id="main-geometry-objects">Main geometry objects</h3>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PointCloud</code></td>
+<td>XYZ samples, colors, neighborhood searches, filtering, and point-cloud measurements</td>
+</tr>
+<tr>
+<td><code>SurfaceMesh</code></td>
+<td>Triangle surface, area and volume measurements, mesh cleanup and repair</td>
+</tr>
+<tr>
+<td><code>SurfaceWireframe</code></td>
+<td>Vertices and line segments defining connectivity</td>
+</tr>
+<tr>
+<td><code>UniqueSurfaceWireframe</code></td>
+<td>Wireframe with duplicate edges removed</td>
+</tr>
+<tr>
+<td><code>SurfaceGraph</code></td>
+<td>Weighted rustworkx graph with path queries, connectivity checks, and optional distance/path caches</td>
+</tr>
+<tr>
+<td><code>GeometryTransformer</code></td>
+<td>Conversion, reconstruction, and resampling methods connecting these representations</td>
+</tr>
+</tbody>
+</table>
+<h2 id="surface-reconstruction">Surface reconstruction</h2>
+<p>A convex hull is convenient for the sphere example, but it bridges concavities
+and openings. Select a reconstruction method that represents the geometry you
+intend to measure.</p>
+<table>
+<thead>
+<tr>
+<th>Method on <code>GeometryTransformer</code></th>
+<th>Use and requirements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>convex_hull_from(cloud)</code></td>
+<td>Convex envelope of the points; appropriate when concavities do not need to be retained</td>
+</tr>
+<tr>
+<td><code>concave_hull_from(cloud, alpha=...)</code></td>
+<td>Alpha-shape reconstruction; tune <code>alpha</code> to the coordinate scale and sampling density</td>
+</tr>
+<tr>
+<td><code>watertight_concave_hull_from(cloud, alpha=...)</code></td>
+<td>Iterative reconstruction and repair; can raise <code>ValueError</code> if it cannot produce a watertight mesh</td>
+</tr>
+<tr>
+<td><code>ball_pivoting_mesh_from(cloud, radii=[...])</code></td>
+<td>Ball-pivoting reconstruction; requires point normals and suitable ball radii</td>
+</tr>
+</tbody>
+</table>
+<p>For example, reconstruct an alpha shape from a slightly noisy version of the
+quick-start sphere:</p>
+<pre><code class="language-python"><span class="hljs-keyword">from</span> cellnav.generators <span class="hljs-keyword">import</span> add_gaussian_noise
+
+noisy_cloud = add_gaussian_noise(cloud, sigma=<span class="hljs-number">0.02</span>)
+concave_mesh = tool.concave_hull_from(noisy_cloud, alpha=<span class="hljs-number">0.4</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Triangles: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(concave_mesh.triangles)}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Watertight: <span class="hljs-subst">{concave_mesh.check_watertight()}</span>&quot;</span>)
+</code></pre>
+<p>This parameter choice is illustrative, not a universal setting, and the result
+need not be watertight. Smaller alpha values can expose more detail while also
+producing holes or disconnected pieces. Inspect the result before computing
+paths or volumes. See Open3D's
+<a href="https://www.open3d.org/docs/release/tutorial/geometry/surface_reconstruction.html">surface reconstruction guide</a>
+for the underlying algorithms.</p>
+<p><code>SurfaceMesh</code> provides <code>clean_mesh()</code>, <code>repair_mesh()</code>, <code>clean_and_cluster()</code>, and
+<code>make_watertight()</code>. These operate in place by default; pass <code>inplace=False</code> to
+request a separate mesh. Clustering retains the largest component, and repair
+can fill holes or remove components. Check that these changes preserve the
+structures relevant to your analysis. Use <code>check_watertight()</code> before requesting
+<code>get_volume()</code>.</p>
+<h3 id="resample-a-surface-and-build-a-neighborhood-graph">Resample a surface and build a neighborhood graph</h3>
+<p>You can also sample a mesh and connect nearby samples:</p>
+<pre><code class="language-python"><span class="hljs-keyword">import</span> open3d <span class="hljs-keyword">as</span> o3d
+
+o3d.utility.random.seed(<span class="hljs-number">42</span>)
+samples = tool.sample_poisson_disk_from(mesh, num_points=<span class="hljs-number">1000</span>)
+sampled_graph = SurfaceGraph.from_point_cloud(samples, k=<span class="hljs-number">8</span>)
+
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Connected components: <span class="hljs-subst">{sampled_graph.number_of_connected_components()}</span>&quot;</span>)
+</code></pre>
+<p>Poisson-disk sampling spreads samples more evenly by discouraging very close
+neighbors. <code>sample_uniformly_from()</code> instead samples randomly over triangle
+area. To construct connectivity explicitly, use <code>kNN_wireframe_from()</code> or
+<code>radiusNN_wireframe_from()</code>, then <code>SurfaceGraph.from_wireframe()</code>.</p>
+<p>Neighborhood edges are based on proximity in 3D space. They can bridge nearby
+folds or opposite sides of a thin structure. Increasing <code>k</code> may improve
+connectivity while also introducing shortcuts. Mesh-edge graphs follow the
+chosen mesh connectivity, but their paths remain restricted to its edges.</p>
+<h2 id="interpreting-path-distances">Interpreting path distances</h2>
+<ul>
+<li><strong>Validate the surface.</strong> Missing regions, spurious connections, noise, and
+repair choices all affect the geometry being measured.</li>
+<li><strong>Check connectivity.</strong> Use <code>is_connected()</code> and
+<code>number_of_connected_components()</code> before querying routes. A disconnected
+graph does not provide a path between every pair of vertices.</li>
+<li><strong>Check resolution.</strong> Compare results across mesh resolutions or sampling
+densities. A shortest graph path is not an exact continuous geodesic across
+triangle interiors.</li>
+<li><strong>Keep units consistent.</strong> The library does not assign physical units or
+infer microscope calibration from the coordinate values.</li>
+</ul>
+<p>For repeated queries on a small graph, precompute distances:</p>
+<pre><code class="language-python">graph.dijkstra_shortest_distance_global()
+cached_distance = graph.get_shortest_distance(source=source, target=target)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Cached graph-path distance: <span class="hljs-subst">{cached_distance:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<p>This populates the distance lookup table used by subsequent queries. All-pairs
+results can grow quadratically with the number of vertices; use on-demand
+queries when you need only a few routes. Rebuild the graph and any cached results
+after changing the geometry or connectivity.</p>
+<h2 id="saving-results">Saving results</h2>
+<p>Save geometry as PLY, the surface graph as NPZ, and the selected path as CSV:</p>
+<pre><code class="language-python"><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+<span class="hljs-keyword">from</span> cellnav <span class="hljs-keyword">import</span> SurfaceGraph
+
+output = Path(<span class="hljs-string">&quot;results&quot;</span>)
+output.mkdir(exist_ok=<span class="hljs-literal">True</span>)
+
+cloud.save(<span class="hljs-built_in">str</span>(output / <span class="hljs-string">&quot;points.ply&quot;</span>))
+mesh.save(<span class="hljs-built_in">str</span>(output / <span class="hljs-string">&quot;surface.ply&quot;</span>))
+graph.save(<span class="hljs-built_in">str</span>(output / <span class="hljs-string">&quot;surface_graph.npz&quot;</span>), compress=<span class="hljs-literal">True</span>)
+np.savetxt(
+    output / <span class="hljs-string">&quot;path.csv&quot;</span>, path_xyz, delimiter=<span class="hljs-string">&quot;,&quot;</span>, header=<span class="hljs-string">&quot;x,y,z&quot;</span>, comments=<span class="hljs-string">&quot;&quot;</span>
+)
+
+restored_graph = SurfaceGraph.from_npz(<span class="hljs-built_in">str</span>(output / <span class="hljs-string">&quot;surface_graph.npz&quot;</span>))
+restored_distance = restored_graph.get_shortest_distance(source, target)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Reloaded graph-path distance: <span class="hljs-subst">{restored_distance:<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+</code></pre>
+<p>The NPZ archive stores the graph geometry, edge lengths, and available cached
+results. It uses Python object serialization; load these archives only from
+trusted sources. Create the destination directory before saving.</p>
+<h2 id="trajectory-visualization">Trajectory visualization</h2>
+<p>Trajectory rendering also works independently of surface reconstruction. This
+standalone example displays a synthetic random walk colored by step number:</p>
+<pre><code class="language-python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> cellnav.visualization <span class="hljs-keyword">import</span> draw_3d_path
+
+rng = np.random.default_rng(<span class="hljs-number">42</span>)
+trajectory = np.cumsum(rng.normal(size=(<span class="hljs-number">100</span>, <span class="hljs-number">3</span>)), axis=<span class="hljs-number">0</span>)
+steps = np.arange(<span class="hljs-built_in">len</span>(trajectory))
+
+draw_3d_path(
+    path=trajectory,
+    color=steps,
+    cmap=<span class="hljs-string">&quot;viridis&quot;</span>,
+    scalebar=<span class="hljs-number">2.0</span>,
+    size=<span class="hljs-number">3.0</span>,
+    draw_faces=<span class="hljs-literal">False</span>,
+)
+</code></pre>
+<p>This opens an Open3D window. Use <code>draw_3d_dataset()</code> for multiple paths, supplying
+one array of color values per path. Synthetic generators also include cubes,
+ellipsoids, cylinders, hollow cylinders, Gaussian blobs, and Gaussian coronas.</p>
+<h2 id="notebooks">Notebooks</h2>
+<table>
+<thead>
+<tr>
+<th>Notebook</th>
+<th>Topics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="tutorials/hollow_cylinder_pathfinding.ipynb">Hollow cylinder pathfinding</a></td>
+<td>Noisy point clouds, reconstruction, resampling, neighborhood graphs, pathfinding, and graph persistence</td>
+</tr>
+<tr>
+<td><a href="tutorials/3d_path_visualization.ipynb">3D path visualization</a></td>
+<td>Single trajectories and collections of paths colored by step</td>
+</tr>
+</tbody>
+</table>
+<p>From the repository root, launch JupyterLab with:</p>
+<pre><code class="language-sh">uv run --locked --group notebook --with jupyterlab jupyter lab tutorials
+</code></pre>
+<p>The <code>notebook</code> dependency group provides the kernel and widgets; <code>--with</code>
+supplies JupyterLab for this command without adding it to the project. Open3D
+visualization cells still require a graphical desktop. In an editor such as
+VS Code, select the kernel associated with the project's <code>.venv</code>.</p>
+<p>The hollow-cylinder notebook uses substantially more points than the quick
+start. Reduce its point and sample counts while experimenting, and replace its
+example save paths with existing directories on your machine.</p>
+<h3 id="repository-layout">Repository layout</h3>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/cellnav/core/containers/</code></td>
+<td>Shared geometry behavior and path containers</td>
+</tr>
+<tr>
+<td><code>src/cellnav/core/framework/</code></td>
+<td>Point clouds, meshes, wireframes, and surface graphs</td>
+</tr>
+<tr>
+<td><code>src/cellnav/core/helpers/</code></td>
+<td>Reconstruction and visualization helpers</td>
+</tr>
+<tr>
+<td><code>src/cellnav/generators/</code></td>
+<td>Synthetic geometries and noise</td>
+</tr>
+<tr>
+<td><code>src/cellnav/util/</code></td>
+<td>Geometry transformations, distance helpers, and path construction</td>
+</tr>
+<tr>
+<td><code>src/cellnav/visualization/</code></td>
+<td>Geometry, trajectory, and graph plotting functions</td>
+</tr>
+<tr>
+<td><code>tutorials/</code></td>
+<td>Example notebooks</td>
+</tr>
+<tr>
+<td><code>examples/</code></td>
+<td>Example scripts</td>
+</tr>
+</tbody>
+</table>
+<p>Contributions and bug reports are welcome through
+<a href="https://github.com/Zatyrus/cellnav/issues">issues</a> and pull requests. Include a
+small reproducible example, package versions, operating system, and the relevant
+reconstruction or graph parameters.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open3D cannot be installed</td>
+<td>Use a supported Python/platform combination with an available Open3D wheel; Python 3.12 matches the development target</td>
+</tr>
+<tr>
+<td>No visualization window appears</td>
+<td>Run in a graphical desktop with OpenGL support; omit interactive calls for headless numerical work</td>
+</tr>
+<tr>
+<td>Loading a file fails</td>
+<td>Supply an existing path explicitly; distinguish point-cloud PLY files from triangle-mesh PLY files</td>
+</tr>
+<tr>
+<td>Reconstruction is empty or fragmented</td>
+<td>Check input dimensionality, sampling density, coordinate scale, and <code>alpha</code> or neighborhood parameters</td>
+</tr>
+<tr>
+<td>A path query fails or takes an implausible shortcut</td>
+<td>Check graph components, endpoint indices, mesh topology, and neighborhood edges crossing nearby surfaces</td>
+</tr>
+</tbody>
+</table>
+<h2 id="license">License</h2>
+<p>CellNav is licensed under the <a href="LICENSE">Apache License 2.0</a>.</p>
+
+            
+            
+        </body>
+        </html>
