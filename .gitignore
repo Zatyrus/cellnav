@@ -9,6 +9,11 @@ __pycache__/
 # vs code
 .vscode/
 
+# output
+*.npz
+*.npy
+*.ply
+
 # test data
 test_data/
 
